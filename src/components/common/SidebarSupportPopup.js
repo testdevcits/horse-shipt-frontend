@@ -34,7 +34,7 @@ const SidebarSupportPopup = ({
               {roleLabel} Help
             </h2>
             <p className="truncate text-[11px] font-medium text-[#6B7280]">
-              Contact our support team
+              Guides and support
             </p>
           </div>
         </div>
@@ -54,6 +54,9 @@ const SidebarSupportPopup = ({
           support message and admin will reply here.
         </p>
 
+        <Link to="/help" onClick={onClose} className="mt-4 block border border-[#BF9B53]/40 bg-[#FBFAF7] p-3 text-sm font-bold text-[#111827] hover:border-[#BF9B53]">
+          Help Center — Browse Guides
+        </Link>
         <Link
           to={supportPath}
           onClick={onClose}

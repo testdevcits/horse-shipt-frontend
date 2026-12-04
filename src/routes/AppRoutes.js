@@ -17,6 +17,7 @@ import ProtectedDriverRoute from "./ProtectedDriverRoute";
 import PageLoader from "../components/common/PageLoader";
 
 // ---------------- Auth Pages ----------------
+const HelpCenter = lazy(() => import("../pages/common/HelpCenter"));
 const LoginPage = lazy(() => import("../pages/auth/LoginPage"));
 const SignupPage = lazy(() => import("../pages/auth/SignupPage"));
 const ForgotPasswordPage = lazy(() => import("../pages/auth/ForgotPasswordPage"));
@@ -157,6 +158,9 @@ const AppRoutes = () => {
           <Route path="/newsletter-error" element={<NewsletterError />} />
           <Route path="/happy-consumers" element={<HappyConsumers />} />
         </Route>
+
+        <Route path="/help" element={<HelpCenter />} />
+        <Route path="/help/:articleId" element={<HelpCenter />} />
 
         {/* ---------- Auth Pages ---------- */}
         <Route

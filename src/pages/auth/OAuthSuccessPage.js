@@ -1,3 +1,4 @@
+import AuthBackground from "../../components/auth/AuthBackground";
 import React, { useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -71,7 +72,13 @@ const OAuthSuccessPage = () => {
     }, 1500);
   }, [location.search, oauthLogin, navigate]);
 
-  return <PageLoader text="Logging you in..." fullScreen />;
+  return (
+    <AuthBackground>
+      <div className="bg-white/[0.97] backdrop-blur-md p-8 rounded-xl shadow-md text-center w-full max-w-sm">
+        <PageLoader text="Logging you in..." variant="spinner" />
+      </div>
+    </AuthBackground>
+  );
 };
 
 export default OAuthSuccessPage;

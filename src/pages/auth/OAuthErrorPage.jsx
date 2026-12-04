@@ -1,6 +1,6 @@
+import AuthBackground from "../../components/auth/AuthBackground";
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import loginBg from "../../assets/images/authPage.jpg";
 import { FaRegUser } from "react-icons/fa";
 
 const OAuthErrorPage = () => {
@@ -41,11 +41,8 @@ const OAuthErrorPage = () => {
   }, [location.search]);
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center bg-cover  bg-center p-4 font-montserrat "
-      style={{ backgroundImage: `url(${loginBg})` }}
-    >
-      <div className="bg-white/20 backdrop-blur-md p-8 rounded-xl shadow-md text-center max-w-md w-full ">
+    <AuthBackground>
+      <div className="bg-white/[0.97] backdrop-blur-md p-8 rounded-xl shadow-md text-center max-w-md w-full ">
         {loading ? (
           <>
             <div className="flex justify-center mb-4">
@@ -70,7 +67,7 @@ const OAuthErrorPage = () => {
               Authentication Failed
             </h2>
 
-            <p className="text-sm text-white mt-2">{message}</p>
+            <p className="text-sm text-gray-700 mt-2">{message}</p>
 
             <div className="flex gap-3 justify-center mt-5">
               <button
@@ -90,7 +87,7 @@ const OAuthErrorPage = () => {
           </>
         )}
       </div>
-    </div>
+    </AuthBackground>
   );
 };
 

@@ -1,3 +1,4 @@
+import AuthBackground from "../../components/auth/AuthBackground";
 import React, { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import loginLogo from "../../assets/images/loginLogo.png";
@@ -30,8 +31,8 @@ const ResetPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-light px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8">
+    <AuthBackground>
+      <div className="max-w-md w-full bg-white/[0.97] backdrop-blur-md rounded-2xl shadow-lg p-8">
         <div className="flex justify-center mb-6">
           <img
             src={loginLogo}
@@ -113,7 +114,7 @@ const ResetPasswordPage = () => {
           </button>
         </form>
       </div>
-    </div>
+    </AuthBackground>
   );
 };
 

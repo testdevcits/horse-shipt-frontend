@@ -594,7 +594,7 @@ const BillingHistory = () => {
   // const lessThanOneDay = subscription?.remainingTrialDays <= 1;
   // const showTrialWarning = isTrialing && lessThanOneDay;
   const canCancel =
-    hasActiveSubscription && !isTrialing && !isCanceled && !cancelAtPeriodEnd;
+    hasActiveSubscription && !isCanceled && !cancelAtPeriodEnd;
 
   const statusStyle = getStatusStyle(subStatus);
 
@@ -879,7 +879,7 @@ const BillingHistory = () => {
                   )}
 
                 {/* Trial: billing starts after trial */}
-                {nextBillingDate && isTrialing && (
+                {nextBillingDate && isTrialing && !cancelAtPeriodEnd && (
                   <div className="p-4 bg-slate-50 rounded-sm border border-slate-200">
                     <div className="flex items-center gap-2 mb-2">
                       <Calendar className="w-4 h-4 text-slate-600" />

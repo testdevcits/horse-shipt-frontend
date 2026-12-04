@@ -300,6 +300,7 @@ const Footer = () => {
             Legal
           </h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <Link to="/help" className="hover:underline">Help Center</Link>
             <Link
               to="/privacy-policy"
               onClick={scrollToTop}

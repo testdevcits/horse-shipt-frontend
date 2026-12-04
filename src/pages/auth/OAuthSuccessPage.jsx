@@ -1,3 +1,4 @@
+import AuthBackground from "../../components/auth/AuthBackground";
 import React, { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -36,8 +37,8 @@ const OAuthSuccessPage = () => {
   }, [location.search, navigate, oauthLogin]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-xl shadow-md text-center">
+    <AuthBackground>
+      <div className="bg-white/[0.97] backdrop-blur-md p-8 rounded-xl shadow-md text-center">
         {/* Loader */}
         <div className="flex justify-center mb-4">
           <div className="w-10 h-10 border-4 border-[#BF9B53] border-t-transparent rounded-full animate-spin"></div>
@@ -51,7 +52,7 @@ const OAuthSuccessPage = () => {
           Please wait while we redirect you
         </p>
       </div>
-    </div>
+    </AuthBackground>
   );
 };
 

@@ -1,8 +1,8 @@
+import AuthBackground from "../../components/auth/AuthBackground";
 import React, { useMemo, useState } from "react";
 import axios from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import loginBg from "../../assets/images/authPage.jpg";
 import loginLogo from "../../assets/images/HorseShipt_White.svg";
 import { API_BASE_URL } from "../../config/api";
 
@@ -217,16 +217,13 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center bg-cover bg-center font-montserrat p-4"
-      style={{ backgroundImage: `url(${loginBg})` }}
-    >
+    <AuthBackground>
       <div className="flex flex-col md:flex-row items-center justify-center w-full max-w-6xl gap-20">
         <div className="flex items-center justify-center w-full md:w-[1168px] h-[64px] gap-4 opacity-100">
           <img src={loginLogo} alt="Logo" className="h-full object-contain" />
         </div>
 
-        <div className="bg-white/90 backdrop-blur-sm rounded-lg p-6 md:p-8 shadow-md flex flex-col justify-center w-full max-w-sm gap-4">
+        <div className="bg-white/[0.97] backdrop-blur-md rounded-lg p-6 md:p-8 shadow-md flex flex-col justify-center w-full max-w-sm gap-4">
           <h1 className="text-xl sm:text-2xl font-semibold text-gray-800 justify-center text-center mb-4">
             {step === "email"
               ? "Forgot Password"
@@ -356,7 +353,7 @@ const ForgotPasswordPage = () => {
           </div>
         </div>
       </div>
-    </div>
+    </AuthBackground>
   );
 };
 

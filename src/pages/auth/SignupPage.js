@@ -1,10 +1,10 @@
+import AuthBackground from "../../components/auth/AuthBackground";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import Button from "../../components/common/Button";
 import Toast from "../../components/common/Toast";
-import signupBg from "../../assets/images/authPage.jpg";
 import { FcGoogle } from "react-icons/fc";
 import { useAuth } from "../../contexts/AuthContext";
 import loginLogo from "../../assets/images/HorseShipt_White.svg";
@@ -257,10 +257,7 @@ const SignupPage = () => {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center bg-cover bg-center font-montserrat p-4"
-      style={{ backgroundImage: `url(${signupBg})` }}
-    >
+    <AuthBackground>
       <div className="flex flex-col md:flex-row items-center justify-center w-full max-w-6xl gap-20">
         {/* Logo */}
         <div className="flex items-center justify-center w-full md:w-[1168px] h-[64px] gap-4 opacity-100">
@@ -268,7 +265,7 @@ const SignupPage = () => {
         </div>
 
         {/* Form */}
-        <div className="bg-white/90 backdrop-blur-sm rounded-lg p-6 md:p-8 shadow-md flex flex-col justify-center w-full max-w-sm gap-4">
+        <div className="bg-white/[0.97] backdrop-blur-md rounded-lg p-6 md:p-8 shadow-md flex flex-col justify-center w-full max-w-sm gap-4">
           {otpStep ? (
             <div className="flex flex-col gap-4">
               <button
@@ -518,7 +515,7 @@ const SignupPage = () => {
           )}
         </div>
       </div>
-    </div>
+    </AuthBackground>
   );
 };
 

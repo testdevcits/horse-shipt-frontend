@@ -11,6 +11,7 @@ const LegalFooter = ({ leftOffset = 0 }) => {
         className="mx-auto flex min-h-[28px] max-w-7xl flex-row flex-nowrap items-center justify-center gap-3 text-center text-[11px] leading-tight text-[#735D32] sm:min-h-[32px] sm:gap-6 sm:text-sm"
         aria-label="Legal"
       >
+        <Link to="/help" className="whitespace-nowrap font-semibold hover:text-[#3F3320]">Help Center</Link>
         <Link
           to="/privacy-policy"
           className="whitespace-nowrap font-semibold transition-colors hover:text-[#3F3320]"

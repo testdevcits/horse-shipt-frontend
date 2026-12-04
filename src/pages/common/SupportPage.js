@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import {
@@ -183,6 +184,9 @@ const SupportPage = ({ role = "customer" }) => {
           <p className="text-sm text-[#4B5563]">{user?.email}</p>
         </div>
 
+        <div className="rounded-xl border border-[#E7D7B7] bg-white p-4 text-sm">
+          Looking for instructions? <Link to="/help" className="font-semibold underline text-[#735D32]">Browse the Help Center</Link> before opening a ticket.
+        </div>
         {notice && (
           <div
             className={`flex items-center gap-2 border px-4 py-3 text-sm font-medium ${
