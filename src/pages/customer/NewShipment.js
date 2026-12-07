@@ -277,6 +277,18 @@ const NewShipment = () => {
       updated[index] = { ...updated[index], [field]: value };
       return updated;
     });
+
+    // Clear only this horse field's validation message as soon as the user
+    // provides a value. Other field errors remain visible until corrected.
+    if (String(value ?? "").trim()) {
+      const errorKey = `${field}${index}`;
+      setErrors((prev) => {
+        if (!prev[errorKey]) return prev;
+        const next = { ...prev };
+        delete next[errorKey];
+        return next;
+      });
+    }
   };
 
   const handleHorseFileChange = (index, field, file) => {
@@ -294,6 +306,7 @@ const NewShipment = () => {
       updated[index] = { ...updated[index], [field]: file };
       return updated;
     });
+    clearError(`${field}${index}`);
   };
 
   const clearError = (field) => {
@@ -328,7 +341,7 @@ const NewShipment = () => {
      FIXED: 
      - Pickup start/end can be same day
      - Delivery start/end can be same day
-     - Delivery must be AFTER pickup end date (not same day)
+     - Delivery cannot be before the first pickup date
      ========================================== */
   const validateStep = () => {
     const stepErrors = {};
@@ -366,18 +379,19 @@ const NewShipment = () => {
         stepErrors.deliveryEndDate = "End date cannot be before start date";
       }
 
-      // CRITICAL: Delivery must be AFTER pickup end date (not same day)
-      if (pickupEndDate && deliveryStartDate) {
-        if (deliveryStartDate <= pickupEndDate) {
+      // Same-day delivery is allowed, but delivery cannot start before the
+      // first day of the pickup window.
+      if (pickupStartDate && deliveryStartDate) {
+        if (deliveryStartDate < pickupStartDate) {
           stepErrors.deliveryStartDate =
-            "Delivery must start AFTER pickup end date";
+            "Delivery cannot be before pickup start date";
         }
       }
 
-      if (pickupEndDate && deliveryEndDate) {
-        if (deliveryEndDate <= pickupEndDate) {
+      if (pickupStartDate && deliveryEndDate) {
+        if (deliveryEndDate < pickupStartDate) {
           stepErrors.deliveryEndDate =
-            "Delivery end date must be after pickup end date";
+            "Delivery cannot be before pickup start date";
         }
       }
     } else if (currentStep === 3) {
@@ -415,7 +429,8 @@ const NewShipment = () => {
       });
     }
 
-    if (recipientEmail && !/\S+@\S+\.\S+/.test(recipientEmail)) {
+    const recipientEmails = recipientEmail.split(",").map((email) => email.trim()).filter(Boolean);
+    if (recipientEmails.some((email) => !/^\S+@\S+\.\S+$/.test(email))) {
       Toast.error("Invalid recipient email", 3000);
       return false;
     }

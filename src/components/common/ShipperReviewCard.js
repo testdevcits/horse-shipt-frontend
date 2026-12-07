@@ -54,7 +54,7 @@ const ShipperReviewCard = ({ shipper }) => {
           <MdFavoriteBorder size={13} className="shrink-0 text-[#FF3B3B]" />
         )}
 
-        <span>Like</span>
+        <span>{isFavorited ? "Favorited" : "Favorite"}</span>
       </button>
     </div>
   );

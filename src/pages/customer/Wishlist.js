@@ -15,7 +15,7 @@ const Wishlist = () => {
   if (wishlistLoading) {
     return (
       <PageLoader
-        text="Loading Wishlist..."
+        text="Loading Favorites..."
         fullScreen={false}
         color="#BF9B53"
       />
@@ -26,7 +26,7 @@ const Wishlist = () => {
     <section className="w-full min-w-0 overflow-hidden bg-[#F7F5F1] font-montserrat">
       <div className="mb-5 bg-white px-4 py-5 shadow-sm sm:px-5 sm:py-6 md:px-6">
         <h1 className="text-[24px] font-semibold leading-[35px] text-[#111827]">
-          Wishlist
+          Favorites
         </h1>
         <p className="mt-3 max-w-[420px] text-[10px] font-bold uppercase leading-[20px] tracking-[0.2em] text-[#BF9B53]">
           Your saved shippers
@@ -42,7 +42,7 @@ const Wishlist = () => {
             No shippers saved yet
           </h2>
           <p className="mt-2 max-w-md text-[13px] font-medium leading-6 text-[#667085]">
-            Tap Like on any shipper card to add it here.
+            Select Favorite on any shipper card to add it here.
           </p>
         </div>
       ) : (

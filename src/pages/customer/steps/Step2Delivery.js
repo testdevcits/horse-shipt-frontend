@@ -93,12 +93,10 @@ const Step2Delivery = ({
     [setDeliveryEndDate, clearError, deliveryStartDate]
   );
 
-  // minDate should be the day after pickupEndDate
+  // Same-day delivery is allowed. Delivery cannot be earlier than the
+  // first day of the pickup window.
   const getDeliveryMinDate = () => {
-    if (!pickupEndDate) return null;
-    const nextDay = new Date(pickupEndDate + "T00:00:00");
-    nextDay.setDate(nextDay.getDate() + 1);
-    return nextDay.toISOString().split("T")[0];
+    return pickupStartDate || null;
   };
 
   const deliveryMinDate = getDeliveryMinDate();
@@ -177,11 +175,11 @@ const Step2Delivery = ({
           Select Drop-Off Date Range <span className="text-red-500">*</span>
         </label>
 
-        {/* Hint when pickup end date is set */}
-        {pickupEndDate && (
+        {/* Hint when the pickup window is set */}
+        {pickupStartDate && (
           <p className="text-xs text-[#BF9B53] font-medium bg-[#BF9B53]/10 p-2">
-            Delivery must start AFTER pickup end date ({pickupEndDate}).
-            Earliest delivery start date is {deliveryMinDate}.
+            Same-day delivery is available. Delivery cannot start before the
+            first pickup date ({pickupStartDate}).
           </p>
         )}
 

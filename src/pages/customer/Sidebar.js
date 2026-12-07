@@ -53,7 +53,7 @@ const navItems = [
     icon: <LiaHorseHeadSolid />,
   },
   {
-    name: "Wishlist",
+    name: "Favorites",
     path: "/customer/wishlist",
     icon: <MdFavoriteBorder />,
   },

@@ -1,4 +1,4 @@
-import React, { Children, useEffect, useMemo, useRef, useState } from "react";
+import React, { Children, useEffect, useId, useMemo, useRef, useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
 
 const CustomDropdown = ({
@@ -13,7 +13,8 @@ const CustomDropdown = ({
 }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
-  const listboxId = `${name || "custom-dropdown"}-options`;
+  const instanceId = useId();
+  const listboxId = `${name || "custom-dropdown"}-${instanceId}-options`;
   const currentValue = value ?? defaultValue ?? "";
   const options = useMemo(
     () =>
@@ -36,9 +37,19 @@ const CustomDropdown = ({
     const closeOnEscape = (event) => {
       if (event.key === "Escape") setOpen(false);
     };
+    const closeOnPageScroll = (event) => {
+      const listbox = rootRef.current?.querySelector('[role="listbox"]');
+      if (event.target instanceof Node && listbox?.contains(event.target)) return;
+      setOpen(false);
+    };
+    const closeOnResize = () => setOpen(false);
+    window.addEventListener("scroll", closeOnPageScroll, true);
+    window.addEventListener("resize", closeOnResize);
     document.addEventListener("mousedown", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
+      window.removeEventListener("scroll", closeOnPageScroll, true);
+      window.removeEventListener("resize", closeOnResize);
       document.removeEventListener("mousedown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
@@ -63,6 +74,7 @@ const CustomDropdown = ({
       tabIndex={disabled ? -1 : 0}
       onClick={() => !disabled && setOpen((isOpen) => !isOpen)}
       onKeyDown={(event) => {
+        if (disabled || event.target !== event.currentTarget) return;
         buttonProps.onKeyDown?.(event);
         if (event.defaultPrevented) return;
         if (event.key === "Enter" || event.key === " ") {
@@ -92,7 +104,7 @@ const CustomDropdown = ({
         <div
           id={listboxId}
           role="listbox"
-          className="absolute left-0 top-full z-[80] mt-1 max-h-60 w-full min-w-max overflow-y-auto border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg"
+          className="absolute left-0 top-full z-30 mt-1 max-h-60 w-full min-w-max overflow-y-auto border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg"
         >
           {options.map((option, index) => {
             const optionValue = option.props.value ?? "";
@@ -104,7 +116,7 @@ const CustomDropdown = ({
                 role="option"
                 aria-selected={isSelected}
                 disabled={option.props.disabled}
-                onClick={() => selectOption(option)}
+                onClick={(event) => { event.stopPropagation(); selectOption(option); }}
                 className={`block w-full px-3 py-2 text-left transition hover:bg-[#BF9B53]/15 disabled:cursor-not-allowed disabled:opacity-50 ${
                   isSelected ? "bg-[#BF9B53]/10 font-semibold" : ""
                 } ${option.props.className || ""}`}

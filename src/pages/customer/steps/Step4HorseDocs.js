@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import FileInput from "../../../components/common/FileInput";
 import ImageInput from "../../../components/common/ImageInput";
 import Modal from "../common/WarningModal";
@@ -14,6 +14,20 @@ const Step4HorseDocuments = ({
   recipientEmail,
   setRecipientEmail,
 }) => {
+  const [recipientInput, setRecipientInput] = useState("");
+  const recipients = String(recipientEmail || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
+  const addRecipient = () => {
+    const email = recipientInput.trim().toLowerCase();
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) return;
+    if (!recipients.includes(email)) {
+      setRecipientEmail([...recipients, email].join(","));
+    }
+    setRecipientInput("");
+  };
   const labelStyle = {
     fontFamily: "Montserrat, sans-serif",
     fontWeight: 600,
@@ -189,15 +203,26 @@ const Step4HorseDocuments = ({
           </label>
           <input
             type="email"
-            value={recipientEmail || ""}
-            onChange={(e) => setRecipientEmail(e.target.value)}
-            placeholder="buyer@example.com"
+            value={recipientInput}
+            onChange={(e) => setRecipientInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addRecipient();
+              }
+            }}
+            placeholder="buyer@example.com (press Enter)"
             className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-[#BF9B53] focus:ring-2 focus:ring-[#BF9B53]/20 transition-all"
           />
-          <p className="text-sm text-gray-600 mt-2">
-            If provided, the recipient will receive tracking information via
-            email once the shipment is published.
-          </p>
+          <div className="flex w-full flex-wrap gap-2">
+            {recipients.map((email) => (
+              <span key={email} className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#BF9B53]/15 px-3 py-1 text-sm text-gray-700">
+                <span className="break-all">{email}</span>
+                <button type="button" onClick={() => setRecipientEmail(recipients.filter((item) => item !== email).join(","))} className="font-bold" aria-label={`Remove ${email}`}>×</button>
+              </span>
+            ))}
+          </div>
+          <p className="text-sm text-gray-600 mt-2">Enter an email address and press Enter to add another recipient. Each recipient will receive tracking information after publication.</p>
         </div>
       </div>
 

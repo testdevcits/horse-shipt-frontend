@@ -395,6 +395,21 @@ const ShipmentDrawer = ({
             </div>
           </div>
 
+          {shipment.recipientEmail && (
+            <div className="border border-[#BF9B53]/30 bg-[#BF9B53]/5 p-3">
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">
+                Tracking Shared With
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {String(shipment.recipientEmail).split(",").map((email) => email.trim()).filter(Boolean).map((email) => (
+                  <span key={email} className="rounded-full bg-white border border-[#BF9B53]/40 px-2.5 py-1 text-xs font-medium text-gray-700 break-all">
+                    {email}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {isDelivered && (
             <div className="border border-[#BF9B53]/30 bg-[#BF9B53]/5 p-3">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
