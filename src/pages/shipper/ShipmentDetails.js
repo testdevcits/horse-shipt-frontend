@@ -150,6 +150,8 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
   const [shipment, setShipment] = useState(null);
   const directFetchIdRef = useRef(null);
   const [detailLookupComplete, setDetailLookupComplete] = useState(false);
+  const [detailLoadError, setDetailLoadError] = useState("");
+  const [detailRetry, setDetailRetry] = useState(0);
   const [isOfferOpen, setIsOfferOpen] = useState(false);
   const [expandedHorse, setExpandedHorse] = useState(null);
   const [horseImageIndex, setHorseImageIndex] = useState({});
@@ -230,7 +232,7 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
         scrollContainer.scrollTo({ top: 0, left: 0, behavior: "smooth" });
       });
     });
-  }, [idToUse]);
+  }, [idToUse, detailRetry]);
 
   useEffect(() => {
     if (questionIdFromQuery) setIsQuestionOpen(true);
@@ -280,6 +282,7 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
 
   useEffect(() => {
     setDetailLookupComplete(false);
+    setDetailLoadError("");
     directFetchIdRef.current = null;
   }, [idToUse]);
 
@@ -312,12 +315,18 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
     Promise.resolve(getShipmentById(idToUse))
       .then((directShipment) => {
         if (cancelled) return;
+        if (!directShipment) {
+          setDetailLoadError("Unable to load shipment details. Please try again.");
+        }
         setShipment(directShipment || null);
         if (directShipment) setExpandedHorse(0);
       })
       .catch((error) => {
         console.error("Load shipment details error:", error);
-        if (!cancelled) setShipment(null);
+        if (!cancelled) {
+          setShipment(null);
+          setDetailLoadError("Unable to load shipment details. Please try again.");
+        }
       })
       .finally(() => {
         if (!cancelled) setDetailLookupComplete(true);
@@ -328,6 +337,7 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
     };
   }, [
     idToUse,
+    detailRetry,
     shipments,
     invitations,
     getShipmentById,
@@ -435,17 +445,15 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
       <div className="flex items-center justify-center mt-20 font-montserrat">
         <div className="text-center max-w-md mx-auto px-4">
           <h2 className="text-3xl font-bold text-gray-900 mb-3">
-            Shipment Not Found
+            {detailLoadError ? "Unable to Load Shipment" : "Shipment Not Found"}
           </h2>
           <p className="text-gray-600 mb-4">
-            The shipment you're looking for doesn't exist or has been removed.
+            {detailLoadError || "The shipment you're looking for doesn't exist or has been removed."}
           </p>
-          <button
-            onClick={() => navigate("/shipper/dashboard")}
-            className="w-full px-6 py-3 bg-gradient-to-r from-[#BF9B53] to-[#9d7d42] text-white rounded-sm font-bold hover:shadow-lg transition-all duration-300"
-          >
-            Back to Dashboard
-          </button>
+          <div className="flex gap-3">
+            {detailLoadError && <button onClick={() => { setDetailLookupComplete(false); setDetailLoadError(""); directFetchIdRef.current = null; setDetailRetry((value) => value + 1); }} className="flex-1 px-6 py-3 border border-[#BF9B53] text-[#9d7d42] rounded-sm font-bold">Try Again</button>}
+            <button onClick={() => navigate("/shipper/dashboard")} className="flex-1 px-6 py-3 bg-gradient-to-r from-[#BF9B53] to-[#9d7d42] text-white rounded-sm font-bold hover:shadow-lg transition-all duration-300">Back to Dashboard</button>
+          </div>
         </div>
       </div>
     );

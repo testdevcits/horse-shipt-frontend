@@ -48,6 +48,11 @@ const navItems = [
     icon: <CustomerNewShipmentIcon />,
   },
   {
+    name: "Open Quotes",
+    path: "/customer/open-quotes",
+    icon: <MdFavoriteBorder />,
+  },
+  {
     name: "My Horses",
     path: "/customer/my-horses",
     icon: <LiaHorseHeadSolid />,

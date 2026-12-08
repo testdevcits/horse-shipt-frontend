@@ -20,6 +20,12 @@ import {
 } from "lucide-react";
 import { getFileSizeError } from "../../utils/uploadValidation";
 
+const MAX_CONTRACT_FILE_SIZE = 25 * 1024 * 1024;
+const MAX_CONTRACT_FILE_SIZE_LABEL = "25 MB";
+const PLATFORM_FEE_RATE = 0.05;
+const CARD_PROCESSING_RATE = 0.029;
+const CARD_PROCESSING_FLAT = 0.3;
+
 const OFFER_FORM_ID = "shipper-offer-submit-form";
 
 const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
@@ -227,7 +233,7 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
               validationSchema={validationSchema}
               onSubmit={handleSubmit}
             >
-              {({ errors, touched }) => (
+              {({ errors, touched, values }) => (
                 <Form
                   id={OFFER_FORM_ID}
                   className="space-y-6 sm:space-y-8"
@@ -264,6 +270,19 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
                           <ErrorMessage name="totalPrice" />
                         </div>
                       )}
+                      {Number(values.totalPrice) > 0 && (() => {
+                        const quoteAmount = Number(values.totalPrice);
+                        const cardFee = quoteAmount * CARD_PROCESSING_RATE + CARD_PROCESSING_FLAT;
+                        const platformFee = quoteAmount * PLATFORM_FEE_RATE;
+                        const payout = Math.max(0, quoteAmount - cardFee - platformFee);
+                        const money = (value) => `$${value.toFixed(2)}`;
+                        return (
+                          <div className="mt-3 text-xs sm:text-sm text-slate-600 leading-6">
+                            Quote Amount: {money(quoteAmount)} | Card Processing Fee: {money(cardFee)} | Horseshipt Fee: {money(platformFee)} | <strong className="text-slate-900">Shipper Payout (your revenue): {money(payout)}</strong>
+                            <p className="mt-1 text-xs text-slate-500">These estimates show how processing and Horseshipt fees are deducted from your total quote before your payout. Adjust your quote amount upward if you need a higher net payout after fees.</p>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -343,8 +362,11 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
                             return;
                           }
 
-                          if (file.size > 10 * 1024 * 1024) {
-                            showToast("Contract file must be under 10MB", "error");
+                          if (file.size > MAX_CONTRACT_FILE_SIZE) {
+                            showToast(
+                              `Contract file is too large. Maximum allowed size is ${MAX_CONTRACT_FILE_SIZE_LABEL}. Please compress the PDF and try again.`,
+                              "error"
+                            );
                             event.target.value = "";
                             return;
                           }
@@ -367,8 +389,8 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
                               : "Attach shipper contract"}
                           </p>
                           <p className="text-xs text-slate-500 mt-1">
-                            Optional PDF or image. Customers can review it before
-                            accepting the quote.
+                            Optional PDF or image (up to 25 MB). Customers can
+                            review it before accepting the quote.
                           </p>
                         </div>
                         <span className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white border border-[#BF9B53] text-[#BF9B53] text-xs font-bold">

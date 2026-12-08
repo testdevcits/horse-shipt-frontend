@@ -91,6 +91,7 @@ const TopRatedShippers = lazy(() =>
   import("../pages/customer/TopRatedShippers")
 );
 const CustomerWishlist = lazy(() => import("../pages/customer/Wishlist"));
+const CustomerOpenQuotes = lazy(() => import("../pages/customer/OpenQuotes"));
 
 const ShipperProfilePage = lazy(() =>
   import("../pages/customer/ShipperProfile")
@@ -290,6 +291,7 @@ const AppRoutes = () => {
           <Route path="chats" element={<CustomerChatOverview />} />
           <Route path="my-horses" element={<MyHorses />} />
           <Route path="wishlist" element={<CustomerWishlist />} />
+          <Route path="open-quotes" element={<CustomerOpenQuotes />} />
           <Route path="all-shippers" element={<TopRatedShippers />} />
           <Route path="shipper-profile/:id" element={<ShipperProfilePage />} />
           <Route path="support" element={<SupportPage role="customer" />} />

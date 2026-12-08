@@ -74,14 +74,38 @@ const NewOpportunities = ({ showMapView = true, title = "New Opportunities" }) =
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(
+    let cancelled = false;
+    const locate = () => navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        if (!cancelled) setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
       },
-      () => {
-        setLocation(null);
-      }
+      () => { if (!cancelled) setLocation(null); },
+      { maximumAge: 5 * 60 * 1000, timeout: 10000 }
     );
+
+    // Avoid prompting again on every navigation/remount. Firefox persists the
+    // actual permission; sessionStorage only prevents repeated app prompts.
+    if (navigator.permissions?.query) {
+      navigator.permissions.query({ name: "geolocation" }).then((permission) => {
+        if (cancelled) return;
+        if (permission.state === "granted") locate();
+        else if (permission.state === "prompt" && !sessionStorage.getItem("horseshipt.locationPrompted")) {
+          sessionStorage.setItem("horseshipt.locationPrompted", "1");
+          locate();
+        } else setLocation(null);
+      }).catch(() => {
+        if (!sessionStorage.getItem("horseshipt.locationPrompted")) {
+          sessionStorage.setItem("horseshipt.locationPrompted", "1");
+          locate();
+        } else {
+          setLocation(null);
+        }
+      });
+    } else if (!sessionStorage.getItem("horseshipt.locationPrompted")) {
+      sessionStorage.setItem("horseshipt.locationPrompted", "1");
+      locate();
+    }
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
