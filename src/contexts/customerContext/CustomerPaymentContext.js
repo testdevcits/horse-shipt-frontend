@@ -43,7 +43,7 @@ export const CustomerPaymentProvider = ({ children }) => {
         setPayments([]);
       }
     } catch (err) {
-      console.error("[Fetch Payments] Error:", err.response || err.message);
+      
       setPayments([]);
     } finally {
       setLoading(false);

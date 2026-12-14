@@ -202,7 +202,7 @@ export const AuthProvider = ({ children }) => {
         );
       }
     } catch (err) {
-      console.error("Logout Error:", err);
+      
     }
   };
 
@@ -234,7 +234,7 @@ export const AuthProvider = ({ children }) => {
         role: payload.role,
       });
     } catch (err) {
-      console.error("OAuth parse error:", err);
+      
     }
   };
 

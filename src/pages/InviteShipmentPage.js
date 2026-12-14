@@ -65,13 +65,13 @@ const InviteShipmentPage = () => {
 
       // Validate encrypted email format
       if (!encryptedEmail) {
-        console.warn("No encrypted email in URL");
+        
         setRecipientEmail("");
         return;
       }
 
       if (!isValidEncryptedEmail(encryptedEmail)) {
-        console.error("Invalid encrypted email format");
+        
         setRecipientEmail("");
         return;
       }
@@ -88,11 +88,11 @@ const InviteShipmentPage = () => {
       if (email && emailRegex.test(email)) {
         setRecipientEmail(email);
       } else {
-        console.error("Decrypted email is invalid format:", email);
+        
         setRecipientEmail("");
       }
     } catch (err) {
-      console.error("Email decryption error:", err);
+      
       setRecipientEmail("");
     }
   }, []);
@@ -132,7 +132,7 @@ const InviteShipmentPage = () => {
         setShipment(res.data.shipment);
         setLoading(false);
       } catch (err) {
-        console.error("Fetch error:", err);
+        
 
         // Handle different error types
         if (err.response?.status === 404) {
@@ -193,12 +193,12 @@ const InviteShipmentPage = () => {
           if (status === "OK") {
             setDirections(result);
           } else {
-            console.warn("Directions API error:", status);
+            
           }
         }
       );
     } catch (err) {
-      console.error("Error fetching directions:", err);
+      
     }
   }, [shipment]);
 

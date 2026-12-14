@@ -5,7 +5,7 @@ self.addEventListener("push", (event) => {
     try {
       data = event.data.json();
     } catch (err) {
-      console.error("Push event data parsing error:", err);
+      
     }
   }
 

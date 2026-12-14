@@ -5,6 +5,7 @@ import { useShipperInvitations } from "../../contexts/shipperContext/ShipperInvi
 import ShipmentCard from "./ShipmentCard";
 import PageLoader from "../../components/common/PageLoader";
 import ClearSearchButton from "../../components/common/ClearSearchButton";
+import PageHeader from "../../components/common/PageHeader";
 
 const normalizeInvitationShipment = (invite) => {
   if (invite?.shipment && typeof invite.shipment === "object") {
@@ -74,17 +75,7 @@ const InvitedShipments = () => {
 
   return (
     <div className="flex flex-col gap-5 font-montserrat">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-dark">
-            Quote Requests
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Shipments customers specifically asked you to quote.
-          </p>
-        </div>
-
-        <div className="relative w-full sm:w-80">
+      <PageHeader title="Quote Requests" description="Shipments customers specifically asked you to quote." search={<div className="relative w-full sm:w-80">
           <HiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
@@ -93,8 +84,7 @@ const InvitedShipments = () => {
             className="w-full pl-10 pr-10 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-system-primary focus:ring-2 focus:ring-system-primary/20"
           />
           <ClearSearchButton value={search} onClear={() => setSearch("")} />
-        </div>
-      </div>
+        </div>} />
 
       {loading ? (
         <div className="flex justify-center py-16">

@@ -87,7 +87,7 @@ export const DriverAuthProvider = ({ children }) => {
       });
       return true;
     } catch (err) {
-      console.error("Location permission error:", err);
+      
       return false;
     }
   }, []);
@@ -108,7 +108,7 @@ export const DriverAuthProvider = ({ children }) => {
         );
         return res.data;
       } catch (err) {
-        console.error("Location update failed:", err);
+        
         throw err?.response?.data || err;
       }
     },
@@ -180,9 +180,11 @@ export const DriverAuthProvider = ({ children }) => {
       try {
         await syncDriverLocationOnce();
       } catch (err) {
-        console.error("Failed to update location:", err);
+        
       }
-    }, 5000);
+    // Location sync is a fallback heartbeat; keep it lightweight while a
+    // realtime driver channel is unavailable.
+    }, 30000);
   }, [stopTrackingLoop, syncDriverLocationOnce]);
 
   // Auto start/stop tracking based on state
@@ -267,8 +269,10 @@ export const DriverAuthProvider = ({ children }) => {
           return { driverData, vehicleData, shipmentData, allShipmentsData };
         }
       } catch (err) {
-        console.error("[FETCH DRIVER]", err.response?.data || err.message);
-        logout();
+        
+        // Keep the authenticated session on transient dashboard/profile
+        // failures. The token is still valid and can be retried.
+        if (err.response?.status === 401) logout();
       }
     },
     [logout]
@@ -455,10 +459,7 @@ export const DriverAuthProvider = ({ children }) => {
         setAllShipments([]);
       }
     } catch (err) {
-      console.error(
-        "[FETCH ASSIGNED SHIPMENTS]",
-        err.response?.data || err.message
-      );
+      
       setAllShipments([]);
     } finally {
       setLoading(false);

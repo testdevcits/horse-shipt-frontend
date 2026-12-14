@@ -28,7 +28,7 @@ export const VehicleProvider = ({ children }) => {
       });
       setVehicles(res.data.vehicles || []);
     } catch (err) {
-      console.error("Fetch Vehicles Error:", err);
+      
       Toast.error("Failed to fetch vehicles");
     } finally {
       setLoading(false);
@@ -62,7 +62,7 @@ export const VehicleProvider = ({ children }) => {
       Toast.success("Vehicle added successfully");
       return { success: true, vehicle: res.data.vehicle };
     } catch (err) {
-      console.error("Add Vehicle Error:", err);
+      
       Toast.error(err.response?.data?.message || "Failed to add vehicle");
       return { success: false, message: err.response?.data?.message };
     } finally {
@@ -93,7 +93,7 @@ export const VehicleProvider = ({ children }) => {
       Toast.success("Vehicle updated successfully");
       return { success: true, vehicle: res.data.vehicle };
     } catch (err) {
-      console.error("Update Vehicle Error:", err);
+      
       Toast.error(err.response?.data?.message || "Failed to update vehicle");
       return { success: false, message: err.response?.data?.message };
     } finally {
@@ -118,7 +118,7 @@ export const VehicleProvider = ({ children }) => {
       Toast.success("Vehicle deleted successfully");
       return { success: true };
     } catch (err) {
-      console.error("Delete Vehicle Error:", err);
+      
       Toast.error(err.response?.data?.message || "Failed to delete vehicle");
       return { success: false, message: err.response?.data?.message };
     } finally {
@@ -152,7 +152,7 @@ export const VehicleProvider = ({ children }) => {
       Toast.success("Driver assigned successfully");
       return { success: true, vehicle: res.data.vehicle };
     } catch (err) {
-      console.error("Assign Driver Error:", err);
+      
       Toast.error(err.response?.data?.message || "Failed to assign driver");
       return { success: false, message: err.response?.data?.message };
     } finally {

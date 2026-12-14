@@ -16,6 +16,7 @@ import {
 } from "react-icons/fi";
 import { MdClose } from "react-icons/md";
 import PageLoader from "../../components/common/PageLoader";
+import PageHeader from "../../components/common/PageHeader";
 import { useAuth } from "../../contexts/AuthContext";
 import { API_BASE_URL } from "../../config/api";
 
@@ -452,15 +453,7 @@ const AllUpcomingShipments = () => {
   return (
     <div className="flex flex-col gap-5 font-montserrat">
       {/* ── HEADER ── */}
-      <div className="pt-1">
-        <h1 className="font-montserrat text-[28px] font-semibold leading-[38px] text-[#111827]">
-          My Shipments
-        </h1>
-        <p className="mt-3 max-w-5xl font-montserrat text-[12px] font-medium leading-[20px] text-[#4B5563]">
-          Manage and track all your horse transport shipments in one place. Mark
-          deliveries, verify OTPs, and view your complete shipment history.
-        </p>
-      </div>
+      <PageHeader title="My Shipments" description="Manage and track all your horse transport shipments in one place. Mark deliveries, verify OTPs, and view your complete shipment history." />
 
       {/* ── TABS ── */}
       <div className="flex flex-nowrap min-h-[47px] items-center overflow-x-auto bg-white px-1 scrollbar-hide sm:px-5">

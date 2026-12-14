@@ -64,7 +64,7 @@ export const ShipperShipmentProvider = ({ children }) => {
           setAvailableLoaded(true);
         }
       } catch (err) {
-        console.error("Get Available Shipments Error:", err);
+        
         if (requestId === availableRequestRef.current) setAvailableLoaded(true);
       } finally {
         if (requestId === availableRequestRef.current) setLoading(false);
@@ -97,7 +97,7 @@ export const ShipperShipmentProvider = ({ children }) => {
 
         return data;
       } catch (err) {
-        console.error("Get Shipments For Map Error:", err);
+        
         return [];
       }
     },
@@ -124,7 +124,7 @@ export const ShipperShipmentProvider = ({ children }) => {
         setShipment(res.data.shipment);
         return res.data.shipment;
       } catch (err) {
-        console.error("Get Shipment By ID Error:", err);
+        
         setShipment(null);
       } finally {
         setLoading(false);

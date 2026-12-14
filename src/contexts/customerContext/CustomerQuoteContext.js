@@ -65,7 +65,7 @@ export const CustomerQuoteProvider = ({ children }) => {
           showToast(res.data.message || "No quotes found", "info");
         }
       } catch (error) {
-        console.error(error);
+        
         setQuotes([]);
         setTotalQuotes(0);
         showToast(

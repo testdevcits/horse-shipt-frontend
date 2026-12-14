@@ -31,24 +31,15 @@ export const socket = io(SOCKET_URL, {
 });
 
 socket.on("connect", () => {
-  console.info("[Socket.IO] connected", {
-    url: SOCKET_URL,
-    path: SOCKET_PATH,
-    transport: socket.io.engine?.transport?.name,
-  });
+  
 });
 
 socket.on("connect_error", (error) => {
-  console.error("[Socket.IO] connection failed", {
-    url: SOCKET_URL,
-    path: SOCKET_PATH,
-    transports: SOCKET_TRANSPORTS,
-    message: error.message,
-  });
+  
 });
 
 socket.on("disconnect", (reason) => {
-  console.warn("[Socket.IO] disconnected", { reason });
+  
 });
 
 // All callers must set the identity before starting the handshake. Child effects
@@ -58,7 +49,7 @@ export const connectSocket = (identity) => {
   try {
     storedUser = JSON.parse(localStorage.getItem("horseShiptUser") || "null");
   } catch {
-    console.warn("[Socket.IO] invalid persisted user; login again");
+    
     return false;
   }
   const auth = identity || {
@@ -66,7 +57,7 @@ export const connectSocket = (identity) => {
     role: localStorage.getItem("role") || storedUser?.role,
   };
   if (!auth.userId || !["customer", "shipper"].includes(auth.role)) {
-    console.warn("[Socket.IO] connection skipped: missing user identity");
+    
     return false;
   }
   const changed = socket.auth?.userId !== auth.userId || socket.auth?.role !== auth.role;

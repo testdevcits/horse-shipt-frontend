@@ -140,7 +140,7 @@ const Step3HorseInfo = ({
       Toast.success(`Horse ${idx + 1} saved successfully!`);
       return true;
     } catch (err) {
-      console.error(err);
+      
       Toast.error(err?.message || "Failed to save horse");
       return false;
     } finally {

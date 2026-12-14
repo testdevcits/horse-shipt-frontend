@@ -1,5 +1,8 @@
 import CustomDropdown from "../../components/common/CustomDropdown";
 import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { useAuth } from "../../contexts/AuthContext";
+import { SHIPPER_API_BASE_URL } from "../../config/api";
 import { useDriver } from "../../contexts/shipperContext/DriverContext";
 import { useVehicle } from "../../contexts/shipperContext/VehicleContext";
 import { Formik } from "formik";
@@ -17,6 +20,7 @@ import {
   FiPower,
   FiUser,
   FiX,
+  FiTrash2,
 } from "react-icons/fi";
 import { MdEditSquare } from "react-icons/md";
 import { TfiEmail } from "react-icons/tfi";
@@ -63,6 +67,30 @@ const DriverActionButton = ({ children, icon, tone = "gold", ...props }) => {
 };
 
 const TruckDriverPage = () => {
+  const { token } = useAuth();
+  const [selfDriverEnabled, setSelfDriverEnabled] = useState(() => localStorage.getItem("selfDriverEnabled") === "true");
+  const [selfDriverLoading, setSelfDriverLoading] = useState(true);
+  const [confirmSelfDriver, setConfirmSelfDriver] = useState(false);
+  useEffect(() => {
+    if (!token) return;
+    setSelfDriverLoading(true);
+    axios.get(`${SHIPPER_API_BASE_URL}/profile`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => { const enabled = Boolean(res.data?.shipper?.selfDriverEnabled || res.data?.data?.selfDriverEnabled || res.data?.user?.selfDriverEnabled); setSelfDriverEnabled(enabled); localStorage.setItem("selfDriverEnabled", String(enabled)); })
+      .catch(() => {})
+      .finally(() => setSelfDriverLoading(false));
+  }, [token]);
+  const toggleSelfDriver = async () => {
+    const next = !selfDriverEnabled;
+    setSelfDriverLoading(true);
+    try {
+      await axios.post(`${SHIPPER_API_BASE_URL}/driver-mode`, { enabled: next }, { headers: { Authorization: `Bearer ${token}` } });
+      setSelfDriverEnabled(next);
+      localStorage.setItem("selfDriverEnabled", String(next));
+      window.dispatchEvent(new CustomEvent("selfDriverModeChanged", { detail: next }));
+    } finally {
+      setSelfDriverLoading(false);
+    }
+  };
   const {
     drivers = [],
     addDriver,
@@ -209,9 +237,10 @@ const TruckDriverPage = () => {
   return (
     <div className="w-full mx-auto font-montserrat">
       {/* HEADER */}
-      <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-montserrat text-[28px] font-semibold leading-[38px] text-[#111827] sm:text-[30px] sm:leading-[40px] lg:text-[32px] lg:leading-[44px]">
-          Truck Driver Management
+      <div className="mb-4 rounded-xl bg-[#24211d] p-4 text-white shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="page-title !text-white">
+          Truck Drivers
         </h1>
 
         <Button
@@ -234,7 +263,25 @@ const TruckDriverPage = () => {
             </span>
           )}
         </Button>
+        </div>
+        <p className="page-subtitle !text-slate-300">Manage who drives your shipments</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[['Total drivers', drivers?.length || 0], ['Active', (drivers || []).filter((d) => d.isActive).length], ['Inactive', (drivers || []).filter((d) => !d.isActive).length]].map(([label, value]) => <div key={label} className="rounded-lg bg-[#37332e] p-3"><p className="text-[10px] text-slate-300">{label}</p><strong className="text-xl text-white">{value}</strong></div>)}
+        </div>
       </div>
+      <div className="mb-4 flex items-center justify-between rounded border border-[#BF9B53]/40 bg-[#BF9B53]/10 p-3">
+        <div><p className="font-semibold text-slate-900">Are you also the driver?</p><p className="text-sm text-slate-600">Enable driver tools on this shipper account.</p></div>
+        <Button disabled={selfDriverLoading} onClick={() => setConfirmSelfDriver(true)}>{selfDriverLoading ? "Loading..." : selfDriverEnabled ? "Disable Driver Mode" : "Make Me Driver"}</Button>
+      </div>
+      <ConfirmModal
+        show={confirmSelfDriver}
+        title={selfDriverEnabled ? "Disable Driver Mode" : "Make Me Driver"}
+        message={selfDriverEnabled ? "Driver tools will be disabled for this shipper account." : "This will enable driver tools on your shipper account. You can switch back later."}
+        confirmText={selfDriverLoading ? "Saving..." : selfDriverEnabled ? "Disable" : "Enable Driver Mode"}
+        confirmDisabled={selfDriverLoading}
+        onConfirm={async () => { await toggleSelfDriver(); setConfirmSelfDriver(false); }}
+        onCancel={() => setConfirmSelfDriver(false)}
+      />
 
       {/* LOADER */}
       {loading && hasFetchedDrivers && (
@@ -244,7 +291,7 @@ const TruckDriverPage = () => {
       )}
 
       {!showForm && (
-        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
+        <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_180px]">
           <div className="relative">
             <input
               value={search}
@@ -252,7 +299,7 @@ const TruckDriverPage = () => {
                 setSearch(event.target.value);
                 setPage(1);
               }}
-              placeholder="Search drivers"
+              placeholder="Search by name, license, email or phone"
               className="h-10 w-full border border-gray-300 bg-white px-3 pr-10 text-sm font-semibold text-[#111827] outline-none transition focus:border-[#BF9B53]"
             />
             <ClearSearchButton value={search} onClear={() => { setSearch(""); setPage(1); }} />
@@ -594,6 +641,13 @@ const TruckDriverPage = () => {
                       onClick={() => handleToggleStatus(driver)}
                     >
                       {driver.isActive ? "Deactivate" : "Activate"}
+                    </DriverActionButton>
+                    <DriverActionButton
+                      icon={<FiTrash2 size={16} />}
+                      onClick={() => setConfirmDelete({ show: true, id: driver._id })}
+                      tone="red"
+                    >
+                      Delete Driver
                     </DriverActionButton>
                   </div>
                 </div>

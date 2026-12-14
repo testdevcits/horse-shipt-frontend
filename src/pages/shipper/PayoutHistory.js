@@ -55,7 +55,7 @@ const PayoutAndCardPage = () => {
       try {
         await Promise.all([getPayoutHistory(), fetchPaymentStatus()]);
       } catch (err) {
-        console.error("Error loading data:", err);
+        
         Toast.error("Failed to load data");
       } finally {
         setGlobalLoading(false);
@@ -130,7 +130,7 @@ const PayoutAndCardPage = () => {
       await createSetupIntent();
       Toast.info("Enter your card details");
     } catch (err) {
-      console.error("Error adding card:", err);
+      
       Toast.error("Failed to initialize card setup");
     } finally {
       setCardProcessing(false);
@@ -161,7 +161,7 @@ const PayoutAndCardPage = () => {
       await fetchPaymentStatus();
       Toast.success("Card saved successfully!");
     } catch (err) {
-      console.error("Error saving card:", err);
+      
       Toast.error("Failed to save card");
     } finally {
       setCardProcessing(false);
@@ -174,7 +174,7 @@ const PayoutAndCardPage = () => {
     try {
       await getPayoutHistory(5, nextCursor);
     } catch (err) {
-      console.error("Error loading more payouts:", err);
+      
       Toast.error("Failed to load more payouts");
     } finally {
       setLoadingMore(false);
@@ -197,7 +197,7 @@ const PayoutAndCardPage = () => {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-white border-b border-slate-200">
         <div className="w-full px-3 sm:px-4 md:px-6 py-3 sm:py-4">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+          <h1 className="page-title">
             Payments & Payouts
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">

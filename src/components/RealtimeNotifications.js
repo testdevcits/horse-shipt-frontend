@@ -17,7 +17,7 @@ const requestBrowserNotificationPermission = async () => {
   try {
     return await Notification.requestPermission();
   } catch (error) {
-    console.error("Browser notification permission failed:", error);
+    
     return Notification.permission;
   }
 };

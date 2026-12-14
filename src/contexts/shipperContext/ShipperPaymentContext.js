@@ -31,7 +31,7 @@ export const ShipperPaymentProvider = ({ children }) => {
       setStripeStatus(res.data);
       setNeedsOnboarding(!res.data.onboardingCompleted);
     } catch (err) {
-      console.error("Stripe status error:", err);
+      
       setNeedsOnboarding(true);
       setError(err?.response?.data?.message);
     } finally {
@@ -59,7 +59,7 @@ export const ShipperPaymentProvider = ({ children }) => {
       }
       return res.data.onboardingUrl;
     } catch (err) {
-      console.error("Enable payments error:", err);
+      
       const message =
         err?.response?.data?.message ||
         err?.response?.data?.error ||
@@ -80,7 +80,7 @@ export const ShipperPaymentProvider = ({ children }) => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
     } catch (err) {
-      console.error("Create customer error:", err);
+      
     }
   }, [token]);
 
@@ -96,7 +96,7 @@ export const ShipperPaymentProvider = ({ children }) => {
       setClientSecret(res.data.clientSecret);
       return res.data.clientSecret;
     } catch (err) {
-      console.error("Setup intent error:", err);
+      
       setError("Failed to initialize card setup");
       throw err;
     }
@@ -122,7 +122,7 @@ export const ShipperPaymentProvider = ({ children }) => {
         setClientSecret(null);
         return res.data;
       } catch (err) {
-        console.error("Save payment method error:", err);
+        
         setError(err.response?.data?.message || "Failed to save card");
         throw err;
       }
@@ -147,7 +147,7 @@ export const ShipperPaymentProvider = ({ children }) => {
         setPaymentCard(null);
       }
     } catch (err) {
-      console.error("Payment status error:", err);
+      
     }
   }, [token]);
 

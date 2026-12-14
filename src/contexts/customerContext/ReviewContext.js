@@ -35,7 +35,7 @@ export const ReviewProvider = ({ children }) => {
       });
       setMyReviews(res.data?.data || []);
     } catch (err) {
-      console.error("Fetch reviews error", err);
+      
       setMyReviews([]);
     } finally {
       setLoading(false);
@@ -81,7 +81,7 @@ export const ReviewProvider = ({ children }) => {
       const res = await axios.get(`${API_BASE_URL}/shippers/top-rated`);
       setTopRatedShippers(res.data?.data || []);
     } catch (err) {
-      console.error("Fetch top rated shippers error", err);
+      
       setTopRatedShippers([]);
     } finally {
       setTopShippersLoading(false);
@@ -107,7 +107,7 @@ export const ReviewProvider = ({ children }) => {
         shippers.map((shipper) => String(shipper.id || shipper._id))
       );
     } catch (err) {
-      console.error("Fetch wishlist error", err);
+      
       setWishlistShippers([]);
       setWishlistedShipperIds([]);
     } finally {
@@ -192,7 +192,7 @@ export const ReviewProvider = ({ children }) => {
 
       setShipperProfile(res.data?.data || null);
     } catch (err) {
-      console.error("Fetch shipper profile error", err);
+      
       setShipperProfile(null);
     } finally {
       setShipperProfileLoading(false);

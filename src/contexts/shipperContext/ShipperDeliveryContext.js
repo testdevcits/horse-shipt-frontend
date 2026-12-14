@@ -42,10 +42,7 @@ export const ShipperDeliveryProvider = ({ children }) => {
         showToast("Shipment marked as delivered", "success");
         return res.data;
       } catch (err) {
-        console.error(
-          "Mark delivered error:",
-          err?.response?.data || err.message
-        );
+        
 
         showToast(
           err?.response?.data?.message || "Failed to mark delivered",
@@ -78,7 +75,7 @@ export const ShipperDeliveryProvider = ({ children }) => {
         showToast("OTP verified successfully", "success");
         return res.data;
       } catch (err) {
-        console.error("Verify OTP error:", err?.response?.data || err.message);
+        
 
         showToast(
           err?.response?.data?.message || "OTP verification failed",
@@ -110,10 +107,7 @@ export const ShipperDeliveryProvider = ({ children }) => {
       showToast("Payout requested successfully", "success");
       return res.data;
     } catch (err) {
-      console.error(
-        "Payout request error:",
-        err?.response?.data || err.message
-      );
+      
 
       showToast(
         err?.response?.data?.message || "Failed to request payout",
@@ -143,10 +137,7 @@ export const ShipperDeliveryProvider = ({ children }) => {
         setDeliveryStatus(res.data);
         return res.data;
       } catch (err) {
-        console.error(
-          "Get delivery status error:",
-          err?.response?.data || err.message
-        );
+        
 
         showToast(
           err?.response?.data?.message || "Failed to fetch delivery status",
@@ -191,10 +182,7 @@ export const ShipperDeliveryProvider = ({ children }) => {
 
         return res.data;
       } catch (err) {
-        console.error(
-          "Get payout history error:",
-          err?.response?.data || err.message
-        );
+        
 
         showToast(
           err?.response?.data?.message || "Failed to fetch payout history",

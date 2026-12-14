@@ -52,7 +52,7 @@ export const ShipperProfileProvider = ({ children }) => {
 
       setProfile(normalizeProfile(res.data.data || {}));
     } catch (err) {
-      console.error("Fetch Profile Error:", err);
+      
       showToast(
         err.response?.data?.message || "Failed to fetch profile",
         "error"
@@ -86,7 +86,7 @@ export const ShipperProfileProvider = ({ children }) => {
 
       return { success: true };
     } catch (err) {
-      console.error("Update Profile Error:", err);
+      
       showToast(
         err.response?.data?.message || "Failed to update profile",
         "error"
@@ -143,7 +143,7 @@ export const ShipperProfileProvider = ({ children }) => {
       showToast("Profile image updated successfully", "success");
       return { success: true, imageUrl: finalUrl };
     } catch (err) {
-      console.error("Profile Image Update Error:", err);
+      
       showToast(
         err.response?.data?.message || "Failed to update profile image",
         "error"
@@ -200,7 +200,7 @@ export const ShipperProfileProvider = ({ children }) => {
       showToast("Banner image updated successfully", "success");
       return { success: true, imageUrl: finalUrl };
     } catch (err) {
-      console.error("Banner Image Update Error:", err);
+      
       showToast(
         err.response?.data?.message || "Failed to update banner image",
         "error"

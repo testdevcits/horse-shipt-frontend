@@ -23,7 +23,7 @@ export const ShipperQuestionProvider = ({ children }) => {
 
         setQuestions(res.data?.data || { answered: [], pending: [] });
       } catch (err) {
-        console.error("Fetch questions error", err);
+        
         setQuestions({ answered: [], pending: [] });
       } finally {
         setLoading(false);

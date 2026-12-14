@@ -102,7 +102,7 @@ const LoginPage = () => {
         }
       }
     } catch (err) {
-      console.error("[LOGIN FRONTEND ERROR]", err);
+      
       Toast.error("Login error");
     } finally {
       setSubmitting(false);

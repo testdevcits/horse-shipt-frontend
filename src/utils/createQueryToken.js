@@ -31,7 +31,7 @@ export const createShipmentQueryToken = (shipmentId) => {
       })
     );
   } catch (err) {
-    console.error("Error creating shipment token:", err);
+    
     return null;
   }
 };
@@ -76,7 +76,7 @@ export const validateShipmentQueryToken = (token, shipmentId) => {
     // rand key is just ignored here, only used to make token unique
     return true;
   } catch (err) {
-    console.error("Invalid shipment token", err);
+    
     return false;
   }
 };

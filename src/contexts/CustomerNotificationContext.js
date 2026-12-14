@@ -56,7 +56,7 @@ export const CustomerNotificationProvider = ({ children }) => {
         setError(res.data.message || "Failed to fetch notifications");
       }
     } catch (err) {
-      console.error("Fetch notifications error:", err);
+      
       setError(err.response?.data?.message || err.message);
     } finally {
       setLoading(false);
@@ -85,7 +85,7 @@ export const CustomerNotificationProvider = ({ children }) => {
           setError(res.data.message || "Failed to update notification");
         }
       } catch (err) {
-        console.error("Update notification error:", err);
+        
         setError(err.response?.data?.message || err.message);
       }
     },
@@ -115,7 +115,7 @@ export const CustomerNotificationProvider = ({ children }) => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
     } catch (err) {
-      console.error("Push subscription failed:", err);
+      
       setError("Push subscription failed. Please allow notifications.");
     }
   }, [token]);

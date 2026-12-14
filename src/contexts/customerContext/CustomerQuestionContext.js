@@ -23,7 +23,7 @@ export const CustomerQuestionProvider = ({ children }) => {
 
         setQuestions(res.data?.data || { answered: [], pending: [] });
       } catch (err) {
-        console.error("Customer fetch questions error", err);
+        
         setQuestions({ answered: [], pending: [] });
       } finally {
         setLoading(false);
@@ -53,7 +53,7 @@ export const CustomerQuestionProvider = ({ children }) => {
 
       return res.data;
     } catch (err) {
-      console.error("Customer answer error", err);
+      
       throw err.response?.data || { success: false, message: "Unknown error" };
     }
   };

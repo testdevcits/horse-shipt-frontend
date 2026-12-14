@@ -31,7 +31,7 @@ export const ShipperInvitationProvider = ({ children }) => {
 
       setInvitations(res.data?.data || []);
     } catch (err) {
-      console.error("Fetch invitations error:", err);
+      
       setInvitations([]);
     } finally {
       setLoading(false);

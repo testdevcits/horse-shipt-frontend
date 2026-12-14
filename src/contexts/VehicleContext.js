@@ -40,10 +40,7 @@ export const VehicleProvider = ({ children }) => {
       setVehicles(res?.data?.vehicles || []);
       setFetched(true);
     } catch (err) {
-      console.error(
-        "Fetch Vehicles Error:",
-        err?.response?.data || err.message
-      );
+      
 
       showToast(
         err?.response?.data?.message || "Failed to fetch vehicles",
@@ -77,7 +74,7 @@ export const VehicleProvider = ({ children }) => {
         showToast("Vehicle added successfully", "success");
         return { success: true };
       } catch (err) {
-        console.error("Add Vehicle Error:", err?.response?.data || err.message);
+        
 
         showToast(
           err?.response?.data?.message || "Failed to add vehicle",
@@ -114,10 +111,7 @@ export const VehicleProvider = ({ children }) => {
         showToast("Vehicle updated successfully", "success");
         return { success: true };
       } catch (err) {
-        console.error(
-          "Update Vehicle Error:",
-          err?.response?.data || err.message
-        );
+        
 
         showToast(
           err?.response?.data?.message || "Failed to update vehicle",
@@ -151,10 +145,7 @@ export const VehicleProvider = ({ children }) => {
         showToast("Vehicle deleted successfully", "success");
         return { success: true };
       } catch (err) {
-        console.error(
-          "Delete Vehicle Error:",
-          err?.response?.data || err.message
-        );
+        
 
         showToast(
           err?.response?.data?.message || "Failed to delete vehicle",

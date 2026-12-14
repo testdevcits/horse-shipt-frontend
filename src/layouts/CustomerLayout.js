@@ -84,7 +84,7 @@ const CustomerLayout = () => {
         alert("Link copied to clipboard!");
       }
     } catch (error) {
-      console.error("Share failed:", error);
+      
     }
   };
 

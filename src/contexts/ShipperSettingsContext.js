@@ -59,10 +59,7 @@ export const ShipperSettingsProvider = ({ children }) => {
       setSettings(res?.data?.data || {});
       setFetched(true);
     } catch (err) {
-      console.error(
-        "Fetch Settings Error:",
-        err?.response?.data || err.message
-      );
+      
 
       showToast(
         err?.response?.data?.message || "Failed to fetch settings",
@@ -88,10 +85,7 @@ export const ShipperSettingsProvider = ({ children }) => {
 
       return { success: true, data: res?.data?.data };
     } catch (err) {
-      console.error(
-        "Fetch Settings by ID Error:",
-        err?.response?.data || err.message
-      );
+      
 
       showToast(
         err?.response?.data?.message ||
@@ -127,10 +121,7 @@ export const ShipperSettingsProvider = ({ children }) => {
       showToast("Settings updated successfully", "success");
       return { success: true };
     } catch (err) {
-      console.error(
-        "Update Settings Error:",
-        err?.response?.data || err.message
-      );
+      
 
       showToast(
         err?.response?.data?.message || "Failed to update settings",

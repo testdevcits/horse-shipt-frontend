@@ -48,7 +48,7 @@ export const CustomerShipmentProvider = ({ children }) => {
         setError(res.data.message || "Failed to fetch shipments");
       }
     } catch (err) {
-      console.error("Fetch shipments error:", err);
+      
       setError(err.response?.data?.message || err.message);
     } finally {
       setLoading(false);
@@ -79,7 +79,7 @@ export const CustomerShipmentProvider = ({ children }) => {
           setError(res.data.message || "Failed to fetch shipment");
         }
       } catch (err) {
-        console.error("Fetch shipment error:", err);
+        
         setError(err.response?.data?.message || err.message);
       } finally {
         setLoading(false);
@@ -116,7 +116,7 @@ export const CustomerShipmentProvider = ({ children }) => {
         setError(res.data.message || "Failed to create shipment");
       }
     } catch (err) {
-      console.error("Create shipment error:", err);
+      
       setError(err.response?.data?.message || err.message);
       throw err;
     } finally {
@@ -151,7 +151,7 @@ export const CustomerShipmentProvider = ({ children }) => {
         setError(res.data.message || "Failed to create shipment");
       }
     } catch (err) {
-      console.error("Create shipment error:", err);
+      
       setError(err.response?.data?.message || err.message);
       throw err;
     } finally {
@@ -192,7 +192,7 @@ export const CustomerShipmentProvider = ({ children }) => {
 
       setError(res.data.message || "Failed to update shipment metadata");
     } catch (err) {
-      console.error("Update shipment metadata error:", err);
+      
       setError(err.response?.data?.message || err.message);
       throw err;
     } finally {
@@ -231,7 +231,7 @@ export const CustomerShipmentProvider = ({ children }) => {
         throw new Error(res.data.message || "Failed to publish shipment");
       }
     } catch (err) {
-      console.error("Publish shipment error:", err);
+      
       const message =
         err.response?.data?.message ||
         err.message ||
@@ -266,7 +266,7 @@ export const CustomerShipmentProvider = ({ children }) => {
         setError(res.data.message || "Failed to delete shipment");
       }
     } catch (err) {
-      console.error("Delete shipment error:", err);
+      
       setError(err.response?.data?.message || err.message);
     } finally {
       setLoading(false);
@@ -278,7 +278,7 @@ export const CustomerShipmentProvider = ({ children }) => {
   // =====================================================
   const getMyHorses = useCallback(async () => {
     if (!token || user?.role !== "customer") {
-      console.warn("Not authorized to fetch horses");
+      
       return [];
     }
 
@@ -308,7 +308,7 @@ export const CustomerShipmentProvider = ({ children }) => {
         return [];
       }
     } catch (err) {
-      console.error("Get my horses error:", err);
+      
       const errorMsg = err.response?.data?.message || err.message;
       setHorseError(errorMsg);
       setHorsesFetched(true);
@@ -345,7 +345,7 @@ export const CustomerShipmentProvider = ({ children }) => {
         return [];
       }
     } catch (err) {
-      console.error("Refresh horses error:", err);
+      
       const errorMsg = err.response?.data?.message || err.message;
       setHorseError(errorMsg);
       return [];
@@ -360,7 +360,7 @@ export const CustomerShipmentProvider = ({ children }) => {
   const createHorse = async (horseData) => {
     if (!token) {
       const errorMsg = "No authorization token";
-      console.warn(errorMsg);
+      
       setHorseError(errorMsg);
       return { success: false, message: errorMsg };
     }
@@ -415,7 +415,7 @@ export const CustomerShipmentProvider = ({ children }) => {
       setHorseError(errorMsg);
       return { success: false, message: errorMsg };
     } catch (err) {
-      console.error("Create horse error:", err);
+      
       const existingHorse = err.response?.data?.horse;
       if (err.response?.status === 409 && existingHorse?._id) {
         setMyHorses((prev) => {
@@ -446,7 +446,7 @@ export const CustomerShipmentProvider = ({ children }) => {
   const updateHorse = async (horseId, horseData) => {
     if (!token || !horseId) {
       const errorMsg = "Missing token or horse ID";
-      console.warn(errorMsg);
+      
       setHorseError(errorMsg);
       return { success: false, message: errorMsg };
     }
@@ -500,7 +500,7 @@ export const CustomerShipmentProvider = ({ children }) => {
       setHorseError(errorMsg);
       return { success: false, message: errorMsg };
     } catch (err) {
-      console.error("Update horse error:", err);
+      
       const errorMsg =
         err.response?.data?.message || err.message || "Failed to update horse";
       setHorseError(errorMsg);
@@ -516,7 +516,7 @@ export const CustomerShipmentProvider = ({ children }) => {
   const deleteHorse = async (horseId) => {
     if (!token || !horseId) {
       const errorMsg = "Missing token or horse ID";
-      console.warn(errorMsg);
+      
       setHorseError(errorMsg);
       return { success: false, message: errorMsg };
     }
@@ -547,7 +547,7 @@ export const CustomerShipmentProvider = ({ children }) => {
       setHorseError(errorMsg);
       return { success: false, message: errorMsg };
     } catch (err) {
-      console.error("Delete horse error:", err);
+      
       const errorMsg =
         err.response?.data?.message || err.message || "Failed to delete horse";
       setHorseError(errorMsg);

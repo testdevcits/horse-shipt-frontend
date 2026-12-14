@@ -71,7 +71,7 @@ export const TrackingProvider = ({ children }) => {
           delivery: data.delivery,
         });
       } catch (err) {
-        console.error("Tracking error:", err);
+        
         setError("Something went wrong");
       } finally {
         if (!isSilent) setLoading(false);

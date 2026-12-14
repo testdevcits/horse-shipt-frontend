@@ -57,10 +57,7 @@ export const PreferredAreasProvider = ({ children }) => {
       setPreferredAreas(res.data.preferredAreas || []);
       setFetched(true);
     } catch (err) {
-      console.error(
-        "Fetch Preferred Areas Error:",
-        err.response?.data || err.message
-      );
+      
 
       showToast(
         err.response?.data?.message || "Failed to fetch preferred areas",
@@ -96,10 +93,7 @@ export const PreferredAreasProvider = ({ children }) => {
         showToast("Preferred area added successfully", "success");
         return { success: true };
       } catch (err) {
-        console.error(
-          "Add Preferred Area Error:",
-          err.response?.data || err.message
-        );
+        
 
         showToast(
           err.response?.data?.message || "Failed to add preferred area",
@@ -138,10 +132,7 @@ export const PreferredAreasProvider = ({ children }) => {
         showToast("Preferred area updated successfully", "success");
         return { success: true };
       } catch (err) {
-        console.error(
-          "Update Preferred Area Error:",
-          err.response?.data || err.message
-        );
+        
 
         showToast(
           err.response?.data?.message || "Failed to update preferred area",
@@ -177,10 +168,7 @@ export const PreferredAreasProvider = ({ children }) => {
         showToast("Preferred area deleted successfully", "success");
         return { success: true };
       } catch (err) {
-        console.error(
-          "Delete Preferred Area Error:",
-          err.response?.data || err.message
-        );
+        
 
         showToast(
           err.response?.data?.message || "Failed to delete preferred area",

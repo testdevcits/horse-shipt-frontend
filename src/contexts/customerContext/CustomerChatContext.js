@@ -19,7 +19,7 @@ export const CustomerChatProvider = ({ children }) => {
       });
       setShippers(res.data?.data || []);
     } catch (err) {
-      console.error("Fetch shippers chat error", err);
+      
       setShippers([]);
     } finally {
       setLoading(false);

@@ -476,7 +476,7 @@ const BillingHistory = () => {
       Toast.success("Subscription canceled successfully", 3000);
       setShowCancelModal(false);
     } catch (err) {
-      console.error("Cancel failed:", err);
+      
       Toast.error(
         err?.response?.data?.message || "Failed to cancel subscription",
         3000

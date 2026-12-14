@@ -70,10 +70,7 @@ export const NewsletterProvider = ({ children }) => {
       );
       return data; // expects { success: true/false, message: "..." }
     } catch (error) {
-      console.error(
-        "[ERROR] Verify API:",
-        error.response?.data || error.message
-      );
+      
       return { success: false, message: "Something went wrong." };
     }
   };

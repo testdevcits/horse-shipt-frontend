@@ -25,7 +25,7 @@ export const DeliveredShipmentProvider = ({ children }) => {
 
       setShipments(res.data?.shipments || []);
     } catch (err) {
-      console.error("Fetch completed shipments error", err);
+      
       setShipments([]);
     } finally {
       setLoading(false);

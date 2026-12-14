@@ -28,7 +28,7 @@ export const ShipperReviewProvider = ({ children }) => {
         setGoogleReviewLink(res.data.googleReviewLink || "");
       }
     } catch (err) {
-      console.error(err);
+      
       Toast.error(
         err.response?.data?.message || "Failed to fetch Google Review link"
       );
@@ -69,7 +69,7 @@ export const ShipperReviewProvider = ({ children }) => {
 
         return res.data;
       } catch (err) {
-        console.error(err);
+        
         Toast.error(
           err.response?.data?.message || "Failed to update Google Review link"
         );

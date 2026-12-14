@@ -62,7 +62,7 @@ const ShipmentQuestions = ({ shipmentId, autoOpenQuestionId }) => {
         Toast.error(res.message || "Failed to submit answer", 3000);
       }
     } catch (err) {
-      console.error("Answer submission error:", err);
+      
       Toast.error(err?.message || "Something went wrong", 3000);
     } finally {
       setSubmittingId(null);

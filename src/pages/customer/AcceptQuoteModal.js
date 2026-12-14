@@ -201,7 +201,7 @@ const AcceptQuoteModal = ({ quote, shipment, onClose }) => {
         Toast.error(resAccept.message || "Failed to accept quote");
       }
     } catch (error) {
-      console.error(error);
+      
       Toast.error(error?.response?.data?.message || "Failed to accept quote");
     } finally {
       setSubmitting(false);

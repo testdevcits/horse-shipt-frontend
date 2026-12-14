@@ -16,6 +16,9 @@ const Step5Review = ({
   additionalInfo,
   recipientEmail,
   onEditStep,
+  wishlistShippers = [],
+  invitedShippers = [],
+  setInvitedShippers,
 }) => {
   const formatDate = (dateString) => {
     if (!dateString) return "Not specified";
@@ -61,6 +64,19 @@ const Step5Review = ({
 
   return (
     <div className="flex flex-col w-full gap-4 font-montserrat">
+      {wishlistShippers.length > 0 && (
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-5 shadow-sm">
+          <h3 className="font-bold text-lg text-gray-800 mb-2">Request quotes from favorite shippers</h3>
+          <p className="text-sm text-gray-600 mb-3">Leave all unselected to keep this shipment public.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {wishlistShippers.map((shipper) => {
+              const id = shipper._id || shipper.id;
+              const selected = invitedShippers.includes(id);
+              return <label key={id} className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={selected} onChange={() => setInvitedShippers((current) => selected ? current.filter((value) => value !== id) : [...current, id])} />{shipper.name || shipper.businessName || shipper.email || "Favorite shipper"}</label>;
+            })}
+          </div>
+        </div>
+      )}
       {/* ===== PICKUP & DELIVERY INFO ===== */}
       <div className="bg-gradient-to-br from-white to-gray-50 border-2 border-gray-200 rounded-lg p-6 shadow-md relative">
         <button

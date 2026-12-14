@@ -14,6 +14,7 @@ import { useCustomerShipments } from "../../contexts/customerContext/CustomerShi
 import PageLoader from "../../components/common/PageLoader";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import { getFileSizeError } from "../../utils/uploadValidation";
+import { useReview } from "../../contexts/customerContext/ReviewContext";
 
 const steps = [
   { id: 1, title: "Pickup Date" },
@@ -69,6 +70,8 @@ const NewShipment = () => {
   const isEditMode = location.state?.editMode;
   const requestedMetadataOnly = Boolean(location.state?.metadataOnly);
   const shipmentDataFromState = location.state?.shipment;
+  const { wishlistShippers, fetchWishlist } = useReview();
+  const [invitedShippers, setInvitedShippers] = useState([]);
 
   // ===== MAIN STATE =====
   const [currentStep, setCurrentStep] = useState(
@@ -77,6 +80,8 @@ const NewShipment = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [editingHorseIdx, setEditingHorseIdx] = useState(null);
   const [isInitializing, setIsInitializing] = useState(isEditMode);
+
+  useEffect(() => { fetchWishlist(); }, [fetchWishlist]);
   const [isMetadataOnlyMode, setIsMetadataOnlyMode] =
     useState(requestedMetadataOnly);
 
@@ -191,7 +196,7 @@ const NewShipment = () => {
           }
         }
       } catch (error) {
-        console.error("Error loading shipment data:", error);
+        
         Toast.error("Failed to load shipment data");
       } finally {
         setIsInitializing(false);
@@ -515,6 +520,7 @@ const NewShipment = () => {
 
       // Pickup Info
       formData.append("pickupLocation", pickupLocation);
+      formData.append("invitedShippers", JSON.stringify(invitedShippers));
       formData.append("pickupLat", pickupCoords?.lat || "");
       formData.append("pickupLng", pickupCoords?.lng || "");
       formData.append("pickupTimeOption", pickupTimeOption);
@@ -592,7 +598,7 @@ const NewShipment = () => {
       }
       setIsModalOpen(true);
     } catch (error) {
-      console.error("Shipment creation error:", error);
+      
       Toast.error(
         error?.response?.data?.message || "Failed to create shipment",
         3000
@@ -703,6 +709,9 @@ const NewShipment = () => {
             horses={horses.slice(0, numberOfHorses)}
             additionalInfo={additionalInfo}
             recipientEmail={recipientEmail}
+            wishlistShippers={wishlistShippers}
+            invitedShippers={invitedShippers}
+            setInvitedShippers={setInvitedShippers}
             onEditStep={handleEditStep}
           />
         );

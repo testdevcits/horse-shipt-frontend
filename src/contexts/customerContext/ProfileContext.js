@@ -44,7 +44,7 @@ export const ProfileProvider = ({ children }) => {
 
       setLoading(false);
     } catch (err) {
-      console.error("Fetch Profile Error:", err.response || err);
+      
       setError(err.response?.data?.message || "Failed to fetch profile");
       setLoading(false);
     }
@@ -85,7 +85,7 @@ export const ProfileProvider = ({ children }) => {
         setLoading(false);
         return updated;
       } catch (err) {
-        console.error("Update Profile Error:", err.response || err);
+        
         setError(err.response?.data?.message || "Failed to update profile");
         setLoading(false);
         throw err;
@@ -141,7 +141,7 @@ export const ProfileProvider = ({ children }) => {
         setLoading(false);
         return res.data;
       } catch (err) {
-        console.error("Image Update Error:", err.response || err);
+        
         setError(err.response?.data?.message || "Failed to update image");
         setLoading(false);
         throw err;

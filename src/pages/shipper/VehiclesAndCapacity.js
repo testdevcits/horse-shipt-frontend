@@ -14,6 +14,7 @@ import * as Yup from "yup";
 
 import { useVehicle } from "../../contexts/shipperContext/VehicleContext";
 import { useDriver } from "../../contexts/shipperContext/DriverContext";
+import { useAuth } from "../../contexts/AuthContext";
 
 import ConfirmModal from "../../components/common/ConfirmModal";
 import PageLoader from "../../components/common/PageLoader";
@@ -34,6 +35,8 @@ const VehiclePage = () => {
 
   // --------- Driver Context ---------
   const { drivers = [] } = useDriver();
+  const { user } = useAuth();
+  const selfDriverEnabled = user?.selfDriverEnabled || localStorage.getItem("selfDriverEnabled") === "true";
 
   // --------- State ---------
   const [showModal, setShowModal] = useState(false);
@@ -41,7 +44,10 @@ const VehiclePage = () => {
   const [confirmData, setConfirmData] = useState({ show: false, id: null });
   const [fetched, setFetched] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState({});
-  const activeDrivers = drivers.filter((driver) => driver.isActive);
+  const activeDrivers = [
+    ...drivers.filter((driver) => driver.isActive),
+    ...(selfDriverEnabled ? [{ ...user, _id: user?._id || user?.id || "self-driver", name: `${user?.name || "Me"} (Me)` }] : []),
+  ];
 
   // --------- Fetch vehicles on mount ---------
   useEffect(() => {
@@ -203,7 +209,7 @@ const VehiclePage = () => {
       {/* Header */}
       <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-montserrat text-[36px] font-semibold leading-[50px] tracking-[0%] text-[#111827]">
+          <h1 className="page-title">
             My Registered Vehicles
           </h1>
           <p className="mt-3 font-montserrat text-[14px] font-medium leading-[24px] tracking-[0%] text-[#4B5563]">
@@ -236,21 +242,21 @@ const VehiclePage = () => {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 w-full">
+        <div className="grid grid-cols-1 gap-3 w-full">
           {vehicles.map((vehicle, index) => (
             <div
               key={vehicle._id}
-              className="w-full bg-white px-3 py-3 shadow-sm transition hover:shadow-md sm:px-4 lg:py-2.5"
+              className="w-full bg-white px-3 py-2 shadow-sm transition hover:shadow-md sm:px-3 lg:py-2"
             >
-              <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
-                <div className="aspect-[1.12/1] w-full overflow-hidden rounded-[5px] bg-slate-100 sm:aspect-[1.45/1] lg:h-[270px] lg:w-[260px] lg:aspect-auto xl:h-[305px] xl:w-[280px]">
+              <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
+                <div className="aspect-[1.12/1] w-full overflow-hidden rounded-[5px] bg-slate-100 sm:aspect-[1.45/1] lg:h-[270px] lg:w-full lg:aspect-auto xl:h-[305px]">
 
                   {vehicle.images?.length ? (
                     <ImageSwiper
                       images={vehicle.images}
                       altPrefix="vehicle"
                       fallbackText="No image"
-                      className="aspect-[1.12/1] w-full rounded-[5px] sm:aspect-[1.45/1] lg:h-[270px] lg:w-[260px] lg:aspect-auto xl:h-[305px] xl:w-[280px]"
+                      className="aspect-[1.12/1] w-full rounded-[5px] sm:aspect-[1.45/1] lg:h-[270px] lg:aspect-auto xl:h-[305px]"
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center text-slate-400">

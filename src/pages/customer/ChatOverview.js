@@ -196,7 +196,7 @@ const CustomerChatOverview = () => {
             (result) => {
               window.clearTimeout(refreshTimeout);
               if (!result?.success) {
-                console.warn("Customer chat room join failed:", result?.message);
+                
               }
               if (!cancelled) {
                 fetchRoomMessages(nextRoomId, { silent: true });

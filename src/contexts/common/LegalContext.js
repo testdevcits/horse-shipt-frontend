@@ -34,7 +34,7 @@ export const LegalProvider = ({ children }) => {
         setPrivacyPolicies([]);
       }
     } catch (error) {
-      console.error("Error fetching privacy policies", error);
+      
       setPrivacyPolicies([]);
     } finally {
       setLoading(false);
@@ -63,7 +63,7 @@ export const LegalProvider = ({ children }) => {
         setTermsConditions([]);
       }
     } catch (error) {
-      console.error("Error fetching terms", error);
+      
       setTermsConditions([]);
     } finally {
       setLoading(false);

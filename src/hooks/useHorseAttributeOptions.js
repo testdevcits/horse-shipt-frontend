@@ -95,7 +95,7 @@ export const useHorseAttributeOptions = () => {
           setOptions(normalizeOptions(response.data.data, fallback));
         } catch (error) {
           if (!controller.signal.aborted) {
-            console.error(`Failed to load horse ${name} options`, error);
+            
           }
         }
       }));

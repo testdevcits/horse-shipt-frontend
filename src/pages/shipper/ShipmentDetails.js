@@ -322,7 +322,7 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
         if (directShipment) setExpandedHorse(0);
       })
       .catch((error) => {
-        console.error("Load shipment details error:", error);
+        
         if (!cancelled) {
           setShipment(null);
           setDetailLoadError("Unable to load shipment details. Please try again.");

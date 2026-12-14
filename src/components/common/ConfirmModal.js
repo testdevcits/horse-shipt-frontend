@@ -8,6 +8,7 @@ const ConfirmModal = ({
   onConfirm,
   onCancel,
   confirmText = "Confirm",
+  confirmDisabled = false,
 }) => {
   if (!show) return null;
 
@@ -38,7 +39,8 @@ const ConfirmModal = ({
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 rounded-sm bg-red-500 text-white hover:bg-red-600 transition text-sm"
+            disabled={confirmDisabled}
+            className="px-4 py-2 rounded-sm bg-red-500 text-white hover:bg-red-600 transition text-sm disabled:opacity-60 disabled:cursor-wait"
           >
             {confirmText}
           </button>

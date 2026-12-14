@@ -40,10 +40,7 @@ export const ShipperLocationProvider = ({ children }) => {
 
       setLocation(res?.data?.data || null);
     } catch (err) {
-      console.error(
-        "Fetch Location Error:",
-        err?.response?.data || err.message
-      );
+      
       // silent (no toast)
     }
   }, [token]);
@@ -68,10 +65,7 @@ export const ShipperLocationProvider = ({ children }) => {
 
       return { success: true };
     } catch (err) {
-      console.error(
-        "Update Location Error:",
-        err?.response?.data || err.message
-      );
+      
 
       showToast(
         err?.response?.data?.message || "Failed to update location",

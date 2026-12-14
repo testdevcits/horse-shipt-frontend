@@ -32,7 +32,7 @@ export const CustomerReviewProvider = ({ children }) => {
 
       setMyReviews(res.data?.data || []);
     } catch (err) {
-      console.error("Fetch My Reviews Error:", err);
+      
       setMyReviews([]);
     } finally {
       setLoading(false);
@@ -161,7 +161,7 @@ export const CustomerReviewProvider = ({ children }) => {
 
       setShipperReviews(res.data?.data || []);
     } catch (err) {
-      console.error("Fetch Shipper Reviews Error:", err);
+      
       setShipperReviews([]);
     } finally {
       setLoading(false);

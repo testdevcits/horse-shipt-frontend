@@ -37,7 +37,7 @@ const NewsletterVerificationPage = () => {
         // show popup for 3 seconds then redirect
         setTimeout(() => navigate("/"), 3000);
       } catch (err) {
-        console.error("[ERROR] Verification failed:", err);
+        
         setStatus("error");
         setMessage("❌ Something went wrong.");
         setTimeout(() => navigate("/"), 3000);

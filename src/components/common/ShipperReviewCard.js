@@ -27,7 +27,7 @@ const ShipperReviewCard = ({ shipper }) => {
   const handleFavorite = (e) => {
     e.stopPropagation();
     toggleWishlist(shipper).catch((error) => {
-      console.error("Wishlist update error", error);
+      
     });
   };
 

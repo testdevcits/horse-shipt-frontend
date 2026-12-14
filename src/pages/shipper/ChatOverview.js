@@ -191,7 +191,7 @@ const ChatOverview = () => {
             (result) => {
               window.clearTimeout(refreshTimeout);
               if (!result?.success) {
-                console.warn("Shipper chat room join failed:", result?.message);
+                
               }
               if (!cancelled) {
                 fetchRoomMessages(nextRoomId, { silent: true });

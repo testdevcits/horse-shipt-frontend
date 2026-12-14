@@ -495,7 +495,7 @@ const ShipperQuotesPage = () => {
       {/* HEADER */}
       <div className="mb-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div>
-          <h2 className="font-montserrat text-[28px] font-semibold leading-[38px] text-[#111827] sm:text-[32px] sm:leading-[44px] lg:text-[36px] lg:leading-[50px]">
+          <h2 className="page-title">
             My Quotes
           </h2>
           <p className="mt-3 font-montserrat text-[14px] font-medium leading-[24px] tracking-[0%] text-[#4B5563]">
@@ -866,8 +866,8 @@ const ShipperQuotesPage = () => {
 
       {/* VEHICLE ASSIGN MODAL */}
       {vehicleModalOpen && selectedQuote && (
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
-          <div className="bg-white p-6 w-[90%] max-w-md">
+        <div className="fixed inset-0 z-[99999] bg-black/50 flex justify-center items-center">
+          <div className="relative z-[100000] bg-white p-6 w-[90%] max-w-md">
             <h3 className="text-lg font-semibold mb-3">Assign Vehicle</h3>
             <CustomDropdown
               value={selectedVehicleId || ""}

@@ -90,7 +90,7 @@ const GoogleReview = () => {
             <span className="flex h-10 w-10 items-center justify-center bg-[#BF9B53] text-white">
               <MdRateReview size={22} />
             </span>
-            <h1 className="font-montserrat text-[28px] font-semibold leading-[38px] text-[#111827]">
+            <h1 className="page-title">
               Google Reviews Link
             </h1>
           </div>
