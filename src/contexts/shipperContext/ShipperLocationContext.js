@@ -7,6 +7,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useRef,
 } from "react";
 import axios from "axios";
 import { useAuth } from "../AuthContext";
@@ -19,6 +20,7 @@ export const ShipperLocationProvider = ({ children }) => {
 
   const [location, setLocation] = useState(null);
   const [loading, setLoading] = useState(false);
+  const locationRequestRef = useRef(null);
 
   // ---------------- TOAST HANDLER ----------------
   const showToast = useCallback((message, type = "info") => {
@@ -33,16 +35,23 @@ export const ShipperLocationProvider = ({ children }) => {
   const fetchCurrentLocation = useCallback(async () => {
     if (!token) return;
 
-    try {
-      const res = await axios.get(`${API_BASE_URL}/current-location`, {
+    // Prevent duplicate requests when providers/pages mount together.
+    if (locationRequestRef.current) return locationRequestRef.current;
+
+    locationRequestRef.current = axios.get(`${API_BASE_URL}/current-location`, {
         headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setLocation(res?.data?.data || null);
+      })
+      .catch(() => {
+        // silent (no toast)
+      })
+      .finally(() => {
+        locationRequestRef.current = null;
       });
 
-      setLocation(res?.data?.data || null);
-    } catch (err) {
-      
-      // silent (no toast)
-    }
+    return locationRequestRef.current;
   }, [token]);
 
   // ---------------- UPDATE CURRENT LOCATION ----------------
@@ -84,6 +93,7 @@ export const ShipperLocationProvider = ({ children }) => {
       fetchCurrentLocation();
     } else {
       setLocation(null);
+      locationRequestRef.current = null;
     }
   }, [token, user, fetchCurrentLocation]);
 

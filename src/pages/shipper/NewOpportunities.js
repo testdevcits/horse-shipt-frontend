@@ -110,8 +110,15 @@ const NewOpportunities = ({ showMapView = true, title = "New Opportunities" }) =
 
   useEffect(() => {
     fetchInvitations();
-    fetchPreferredAreas();
-  }, [fetchInvitations, fetchPreferredAreas]);
+  }, [fetchInvitations]);
+
+  // Preferred areas are only needed for the preferred-area filter. Do not
+  // block the normal shipment list with this extra request.
+  useEffect(() => {
+    if (filters.matchMode === "preferred" && !hasFetchedPreferredAreas) {
+      fetchPreferredAreas();
+    }
+  }, [filters.matchMode, hasFetchedPreferredAreas, fetchPreferredAreas]);
 
   useEffect(() => {
     if (!hasFetchedPreferredAreas) return;

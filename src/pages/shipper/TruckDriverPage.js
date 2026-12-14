@@ -11,6 +11,7 @@ import Button from "../../components/common/Button";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import PageLoader from "../../components/common/PageLoader";
 import ClearSearchButton from "../../components/common/ClearSearchButton";
+import PageHeader from "../../components/common/PageHeader";
 import {
   FiEye,
   FiEyeOff,
@@ -236,38 +237,22 @@ const TruckDriverPage = () => {
 
   return (
     <div className="w-full mx-auto font-montserrat">
-      {/* HEADER */}
-      <div className="mb-4 rounded-xl bg-[#24211d] p-4 text-white shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="page-title !text-white">
-          Truck Drivers
-        </h1>
-
-        <Button
-          className="h-[34px] min-h-0 self-start rounded px-4 text-[11px] font-bold uppercase sm:self-auto"
-          disabled={loading}
-	          onClick={() => {
-	            setShowForm(!showForm);
-	            setEditingDriver(null);
-	            setShowPassword(false);
-	          }}
-        >
-          {showForm ? (
-            <span className="flex gap-1 items-center">
-              <FiX /> Close
-            </span>
-          ) : (
-            <span className="flex items-center gap-2">
-              <FiPlus size={16} />
-              Add New Driver
-            </span>
-          )}
-        </Button>
-        </div>
-        <p className="page-subtitle !text-slate-300">Manage who drives your shipments</p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {[['Total drivers', drivers?.length || 0], ['Active', (drivers || []).filter((d) => d.isActive).length], ['Inactive', (drivers || []).filter((d) => !d.isActive).length]].map(([label, value]) => <div key={label} className="rounded-lg bg-[#37332e] p-3"><p className="text-[10px] text-slate-300">{label}</p><strong className="text-xl text-white">{value}</strong></div>)}
-        </div>
+      <PageHeader
+        title="Truck Drivers"
+        description="Manage who drives your shipments"
+        action={{
+          label: showForm ? "Close" : "Add New Driver",
+          icon: showForm ? FiX : FiPlus,
+          disabled: loading,
+          onClick: () => {
+            setShowForm(!showForm);
+            setEditingDriver(null);
+            setShowPassword(false);
+          },
+        }}
+      />
+      <div className="mb-4 grid grid-cols-3 gap-2">
+        {[['Total drivers', drivers?.length || 0], ['Active', (drivers || []).filter((d) => d.isActive).length], ['Inactive', (drivers || []).filter((d) => !d.isActive).length]].map(([label, value]) => <div key={label} className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-[10px] text-slate-500">{label}</p><strong className="text-xl text-slate-900">{value}</strong></div>)}
       </div>
       <div className="mb-4 flex items-center justify-between rounded border border-[#BF9B53]/40 bg-[#BF9B53]/10 p-3">
         <div><p className="font-semibold text-slate-900">Are you also the driver?</p><p className="text-sm text-slate-600">Enable driver tools on this shipper account.</p></div>
@@ -580,7 +565,7 @@ const TruckDriverPage = () => {
       {!showForm &&
         !loading &&
         (drivers.length === 0 ? (
-          <div className="flex items-center justify-center min-h-[600px]  border border-dashed border-[#BF9B53] rounded-md">
+          <div className="flex min-h-[220px] items-center justify-center border border-dashed border-[#BF9B53] rounded-md">
             <div className="text-center text-sm text-gray-600">
               Driver not available. Please add new driver.
             </div>

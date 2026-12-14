@@ -4,6 +4,7 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useRef,
 } from "react";
 import axios from "axios";
 import { useAuth } from "../AuthContext";
@@ -46,6 +47,7 @@ export const ShipperQuoteProvider = ({ children }) => {
   const [quotes, setQuotes] = useState([]);
   const [acceptedQuote] = useState(null);
   const [loading, setLoading] = useState(false);
+  const quotesRequestRef = useRef(false);
 
   // ---------------- ADD QUOTE ----------------
   const addQuote = async (data) => {
@@ -83,7 +85,9 @@ export const ShipperQuoteProvider = ({ children }) => {
   // ---------------- GET MY QUOTES ----------------
   const getMyQuotes = useCallback(async () => {
     if (!token) return [];
+    if (quotesRequestRef.current) return quotes;
 
+    quotesRequestRef.current = true;
     setLoading(true);
     try {
       const res = await axios.get(`${API_BASE_URL}/shipper/quotes/mq`, {
@@ -97,6 +101,7 @@ export const ShipperQuoteProvider = ({ children }) => {
       );
       return [];
     } finally {
+      quotesRequestRef.current = false;
       setLoading(false);
     }
   }, [token]);

@@ -4,6 +4,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useRef,
 } from "react";
 import axios from "axios";
 import { useAuth } from "../AuthContext";
@@ -16,23 +17,25 @@ export const VehicleProvider = ({ children }) => {
 
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(false);
+  const vehiclesRequestRef = useRef(null);
 
   // ---------------- GET VEHICLES ----------------
   const fetchVehicles = useCallback(async () => {
     if (!token || user?.role !== "shipper") return;
+    if (vehiclesRequestRef.current) return vehiclesRequestRef.current;
 
     setLoading(true);
-    try {
-      const res = await axios.get(`${API_BASE_URL}/vehicles`, {
+    vehiclesRequestRef.current = axios.get(`${API_BASE_URL}/vehicles`, {
         headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => setVehicles(res.data.vehicles || []))
+      .catch(() => Toast.error("Failed to fetch vehicles"))
+      .finally(() => {
+        vehiclesRequestRef.current = null;
+        setLoading(false);
       });
-      setVehicles(res.data.vehicles || []);
-    } catch (err) {
-      
-      Toast.error("Failed to fetch vehicles");
-    } finally {
-      setLoading(false);
-    }
+
+    return vehiclesRequestRef.current;
   }, [token, user?.role]);
 
   // ---------------- AUTO FETCH ----------------

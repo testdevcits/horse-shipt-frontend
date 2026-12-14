@@ -454,7 +454,12 @@ const AllUpcomingShipments = () => {
   }, [getMyQuotes]);
 
   useEffect(() => {
-    if (!token) return;
+    // Customer reviews are only needed for the Completed tab. Avoid loading
+    // this extra endpoint on the default Upcoming tab.
+    if (!token || activeTab !== "completed") {
+      setMyCustomerReviews([]);
+      return;
+    }
 
     axios
       .get(`${API_BASE_URL}/shipper/customer-reviews/mine`, {
@@ -462,7 +467,7 @@ const AllUpcomingShipments = () => {
       })
       .then((res) => setMyCustomerReviews(res.data?.data || []))
       .catch(() => setMyCustomerReviews([]));
-  }, [token]);
+  }, [token, activeTab]);
 
   const normalizeId = (value) => {
     if (!value) return "";

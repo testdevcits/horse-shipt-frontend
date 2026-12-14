@@ -7,6 +7,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useRef,
 } from "react";
 import axios from "axios";
 import { useAuth } from "./AuthContext";
@@ -36,6 +37,7 @@ export const ShipperSettingsProvider = ({ children }) => {
 
   const [loading, setLoading] = useState(false);
   const [fetched, setFetched] = useState(false);
+  const fetchInFlight = useRef(null);
 
   // ---------------- TOAST HANDLER ----------------
   const showToast = (message, type = "info") => {
@@ -49,25 +51,29 @@ export const ShipperSettingsProvider = ({ children }) => {
   // ---------------- FETCH SETTINGS ----------------
   const fetchSettings = useCallback(async () => {
     if (!token || fetched) return;
+    if (fetchInFlight.current) return fetchInFlight.current;
 
     setLoading(true);
-    try {
-      const res = await axios.get(`${API_BASE_URL}/settings`, {
+    fetchInFlight.current = axios
+      .get(`${API_BASE_URL}/settings`, {
         headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        setSettings(res?.data?.data || {});
+        setFetched(true);
+      })
+      .catch((err) => {
+        showToast(
+          err?.response?.data?.message || "Failed to fetch settings",
+          "error"
+        );
+      })
+      .finally(() => {
+        setLoading(false);
+        fetchInFlight.current = null;
       });
 
-      setSettings(res?.data?.data || {});
-      setFetched(true);
-    } catch (err) {
-      
-
-      showToast(
-        err?.response?.data?.message || "Failed to fetch settings",
-        "error"
-      );
-    } finally {
-      setLoading(false);
-    }
+    return fetchInFlight.current;
   }, [token, fetched]);
 
   // ---------------- FETCH SETTINGS BY ID ----------------
@@ -141,6 +147,7 @@ export const ShipperSettingsProvider = ({ children }) => {
     } else {
       setSettings(null);
       setFetched(false);
+      fetchInFlight.current = null;
     }
   }, [token, user, fetchSettings]);
 
