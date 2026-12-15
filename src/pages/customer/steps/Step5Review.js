@@ -235,12 +235,12 @@ const Step5Review = ({
                   <span className="font-semibold text-gray-600">Coggins:</span>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-bold ${
-                      h?.cogins
+                      h?.cogins || h?.coggins
                         ? "bg-green-100 text-green-700"
                         : "bg-red-100 text-red-700"
                     }`}
                   >
-                    {h?.cogins ? "✓ Uploaded" : "Not Uploaded"}
+                    {h?.cogins || h?.coggins ? "✓ Uploaded" : "Not Uploaded"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
@@ -255,6 +255,20 @@ const Step5Review = ({
                     }`}
                   >
                     {h?.healthCertificate ? "✓ Uploaded" : "Not Uploaded"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-semibold text-gray-600">
+                    Other Documents:
+                  </span>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-bold ${
+                      h?.otherDocuments || h?.other
+                        ? "bg-green-100 text-green-700"
+                        : "bg-gray-100 text-gray-500"
+                    }`}
+                  >
+                    {h?.otherDocuments || h?.other ? "✓ Uploaded" : "Not Uploaded"}
                   </span>
                 </div>
               </div>

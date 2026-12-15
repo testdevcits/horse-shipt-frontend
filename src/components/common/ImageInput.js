@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { ImagePlus } from "lucide-react";
 import { MAX_IMAGE_UPLOAD_SIZE_LABEL, validateImageUpload } from "../../utils/uploadValidation";
+import { compressImageForUpload } from "../../utils/compressUpload";
 
 const ImageInput = ({ file, onChange, label, required, error }) => {
   const inputRef = useRef();
@@ -38,7 +39,7 @@ const ImageInput = ({ file, onChange, label, required, error }) => {
     }
   }, [file]);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
 
@@ -50,10 +51,10 @@ const ImageInput = ({ file, onChange, label, required, error }) => {
     }
 
     setLocalError("");
-    onChange(selectedFile);
+    onChange(await compressImageForUpload(selectedFile));
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = async (e) => {
     e.preventDefault();
     const droppedFile = e.dataTransfer.files[0];
     if (!droppedFile) return;
@@ -65,7 +66,7 @@ const ImageInput = ({ file, onChange, label, required, error }) => {
     }
 
     setLocalError("");
-    onChange(droppedFile);
+    onChange(await compressImageForUpload(droppedFile));
   };
 
   const handleRemove = (e) => {

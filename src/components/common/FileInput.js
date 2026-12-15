@@ -3,6 +3,7 @@ import React, { useRef, useState, useEffect } from "react";
 import Button from "./Button";
 import { FiUpload } from "react-icons/fi";
 import { getFileSizeError } from "../../utils/uploadValidation";
+import { compressImageForUpload } from "../../utils/compressUpload";
 
 const FileInput = ({
   label,
@@ -25,7 +26,7 @@ const FileInput = ({
     }
   }, [file]);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile) {
       const validationError = getFileSizeError(selectedFile);
@@ -37,7 +38,7 @@ const FileInput = ({
 
       setLocalError("");
       setFileName(selectedFile.name);
-      onChange(selectedFile);
+      onChange(await compressImageForUpload(selectedFile));
     }
   };
 
