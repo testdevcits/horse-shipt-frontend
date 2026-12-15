@@ -78,16 +78,6 @@ const ShipmentQuestions = ({ shipmentId, autoOpenQuestionId }) => {
     [questions]
   );
 
-  useEffect(() => {
-    if (!autoOpenQuestionId || loading || !allQuestions.length) return;
-
-    const question = allQuestions.find(
-      (item) => String(item._id) === String(autoOpenQuestionId)
-    );
-
-    if (question) setSelectedQuestion(question);
-  }, [autoOpenQuestionId, loading, allQuestions]);
-
   const renderAnswerForm = (q, compact = false) => {
     const currentAnswer = answerInputs[q._id]?.trim() || "";
 
@@ -181,9 +171,9 @@ const ShipmentQuestions = ({ shipmentId, autoOpenQuestionId }) => {
   };
 
   return (
-    <div className="w-full space-y-4 sm:space-y-6 font-montserrat">
+    <div className="w-full space-y-3 font-montserrat">
       {/* ═══════════════ HEADER ═══════════════════════════════════════════ */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="p-2 sm:p-2.5 bg-[#BF9B53]/20 rounded-lg">
             <MdOutlineQuestionAnswer className="w-5 sm:w-6 h-5 sm:h-6 text-[#BF9B53]" />
@@ -233,8 +223,8 @@ const ShipmentQuestions = ({ shipmentId, autoOpenQuestionId }) => {
                 className="bg-white rounded-lg border-2 border-slate-200 overflow-hidden hover:shadow-md transition-all duration-300 hover:border-[#BF9B53]"
               >
                 {/* ──── QUESTION HEADER ──────────────────────────────────── */}
-                <div className="bg-gradient-to-r from-slate-50 to-slate-100 px-4 sm:px-6 py-4 sm:py-5 border-b-2 border-slate-200">
-                  <div className="space-y-2 sm:space-y-3">
+                <div className="bg-gradient-to-r from-slate-50 to-slate-100 px-4 sm:px-5 py-3 border-b border-slate-200">
+                  <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                         From{" "}
@@ -269,28 +259,25 @@ const ShipmentQuestions = ({ shipmentId, autoOpenQuestionId }) => {
                 </div>
 
                 {/* ──── ANSWER SECTION ───────────────────────────────────── */}
-                <div className="px-4 sm:px-6 py-4 sm:py-6">
+                <div className="px-4 sm:px-5 py-3">
                   {isAnswered ? (
-                    <div className="space-y-3 sm:space-y-4">
-                      <div className="flex items-center gap-2">
-                        <BiCheckDouble className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-                        <p className="text-xs sm:text-sm font-semibold text-emerald-700">
-                          Your Answer
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <BiCheckDouble className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                          <p className="text-xs sm:text-sm font-semibold text-emerald-700">Your Answer</p>
+                        </div>
+                        <p className="text-xs text-slate-600 font-medium whitespace-nowrap">
+                          Answered on {new Date(q.answeredAt).toLocaleDateString("en-US", {
+                            year: "numeric", month: "short", day: "numeric",
+                          })}
                         </p>
                       </div>
-                      <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-[#BF9B53] rounded-lg p-3 sm:p-4">
+                      <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-[#BF9B53] rounded-lg p-3">
                         <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
                           {q.answer}
                         </p>
                       </div>
-                      <p className="text-xs text-slate-600 font-medium">
-                        Answered on{" "}
-                        {new Date(q.answeredAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </p>
                     </div>
                   ) : (
                     renderAnswerForm(q)

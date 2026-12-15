@@ -398,10 +398,13 @@ const Step3HorseInfo = ({
               </label>
               <input
                 type="text"
+                inputMode="numeric"
+                maxLength={3}
                 value={horse?.age || ""}
                 onChange={(e) => {
                   const onlyNumbers = e.target.value.replace(/[^0-9]/g, "");
-                  handleHorseChange(idx, "age", onlyNumbers);
+                  const age = onlyNumbers === "" ? "" : String(Math.min(100, Number(onlyNumbers.slice(0, 3))));
+                  handleHorseChange(idx, "age", age);
                 }}
                 className={`w-full border-2 rounded-lg px-4 py-2 ${
                   errors?.[`age${idx}`] ? "border-red-500" : "border-gray-300"

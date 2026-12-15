@@ -44,10 +44,10 @@ const FileUploadControl = ({
     <label className="block font-semibold text-sm text-gray-600 mb-2">
       {label}
     </label>
-    <div className="rounded-lg border-2 border-dashed border-gray-300 bg-slate-50/70 p-4 transition hover:border-[#BF9B53]/60 hover:bg-[#BF9B53]/5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <div className="rounded-lg border border-dashed border-gray-300 bg-slate-50/70 p-2 transition hover:border-[#BF9B53]/60 hover:bg-[#BF9B53]/5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {accept?.startsWith("image/") && (
-          <div className="flex h-28 w-full items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-white sm:w-40">
+          <div className="flex h-20 w-full items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-white sm:w-28">
             {previewUrl ? (
               <img
                 src={previewUrl}
@@ -84,7 +84,7 @@ const FileUploadControl = ({
               {value || "No file chosen"}
             </span>
           </div>
-          {helper && <p className="mt-2 text-xs text-gray-500">{helper}</p>}
+          {helper && <p className="mt-1 text-xs text-gray-500">{helper}</p>}
         </div>
       </div>
     </div>
@@ -324,12 +324,12 @@ const MyHorses = () => {
 
       {/* ── Add / Edit Form ── */}
       {showForm && editingHorse && (
-        <div className="border border-gray-200 p-4 sm:p-6 rounded-lg shadow-sm bg-white">
-          <h2 className="text-lg sm:text-xl md:text-2xl font-semibold mb-6 text-gray-900">
+        <div className="border border-gray-200 p-3 sm:p-4 rounded-lg shadow-sm bg-white">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-semibold mb-3 text-gray-900">
             {isNewHorse ? "Add New Horse" : "Edit Horse"}
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* Registered Name */}
             <div>
               <label className="block font-semibold text-sm text-gray-600 mb-2">
@@ -541,7 +541,7 @@ const MyHorses = () => {
                 value={editingHorse.notes || ""}
                 onChange={(e) => handleFieldChange("notes", e.target.value)}
                 placeholder="Enter notes about the horse (min. 10 characters)"
-                rows="4"
+                rows="3"
                 className={`w-full border-2 rounded-lg px-4 py-2 text-gray-700 focus:outline-none transition-all resize-none ${
                   errors.notes
                     ? "border-red-500 focus:ring-2 focus:ring-red-300"
@@ -587,7 +587,7 @@ const MyHorses = () => {
           </div>
 
           {/* Form Action Buttons */}
-          <div className="mt-6 flex gap-3">
+          <div className="mt-3 flex gap-3">
             <Button
               onClick={handleSaveHorse}
               disabled={isSaving}

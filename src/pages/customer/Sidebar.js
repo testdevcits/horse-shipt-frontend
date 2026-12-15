@@ -309,7 +309,7 @@ const CustomerSidebar = ({
               setHoveredItem(null);
               setHelpOpen((current) => !current);
             }}
-            className="group flex w-full items-center justify-center rounded-[7px] bg-[#F3F4F6] py-3 text-[#BF9B53] transition-all duration-200 hover:bg-[#FBFAF7]"
+            className="group flex w-full items-center justify-center rounded-[7px] bg-[#F3F4F6] py-3 text-[#374151] transition-all duration-300 ease-out hover:bg-[#BF9B53]/15 hover:text-[#9A762D] hover:shadow-sm"
             title="Help"
             onMouseEnter={(e) => handleMouseEnter(e, "Help")}
             onMouseLeave={handleMouseLeave}

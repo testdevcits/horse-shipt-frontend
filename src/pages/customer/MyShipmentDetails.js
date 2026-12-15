@@ -237,11 +237,11 @@ const MyShipmentDetails = () => {
 
   return (
     <div className="w-full font-montserrat relative">
-      <h2 className="font-semibold text-2xl md:text-3xl mb-6 uppercase">
+      <h2 className="font-semibold text-2xl md:text-3xl mb-3 uppercase">
         Shipment_ID :{" "}
         <span className="text-[#BF9B53]">{shipment.shipmentCode}</span>
       </h2>
-      <div className="flex gap-6 border-b mb-6">
+      <div className="flex gap-6 border-b mb-3">
         <TabButton id="overview" label="Overview" />
         <TabButton
           id="quotes"
