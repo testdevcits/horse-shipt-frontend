@@ -632,6 +632,9 @@ const ShipmentRow = ({ s, onView }) => {
   const isCancelled = s.status === "cancelled";
   const pendingQuestionCount =
     s.questionSummary?.unreadForCustomer ?? s.questionSummary?.pending ?? 0;
+  const quoteCount = Number(
+    s.quoteSummary?.total ?? s.quoteSummary?.count ?? s.quotesCount ?? s.quoteCount ?? s.totalQuotes ?? 0
+  );
 
   //  First horse image from the shipment
   const firstHorseImage = s.horses?.find((h) => h.photo?.url)?.photo?.url;
@@ -676,6 +679,11 @@ const ShipmentRow = ({ s, onView }) => {
             {pendingQuestionCount > 0 && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5  text-xs font-bold uppercase bg-red-100 text-red-700">
                 Question - {pendingQuestionCount}
+              </span>
+            )}
+            {quoteCount > 0 && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold uppercase bg-amber-100 text-amber-700">
+                {quoteCount} {quoteCount === 1 ? "quote" : "quotes"} available
               </span>
             )}
           </div>
@@ -748,6 +756,11 @@ const ShipmentRow = ({ s, onView }) => {
               {pendingQuestionCount > 0 && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-100 text-red-700">
                   Question - {pendingQuestionCount}
+                </span>
+              )}
+              {quoteCount > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-700">
+                  {quoteCount} {quoteCount === 1 ? "quote" : "quotes"}
                 </span>
               )}
             </div>
