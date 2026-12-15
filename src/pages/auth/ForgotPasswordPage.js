@@ -1,9 +1,8 @@
-import AuthBackground from "../../components/auth/AuthBackground";
+import AuthLayout from "../../components/auth/AuthLayout";
 import React, { useMemo, useState } from "react";
 import axios from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import loginLogo from "../../assets/images/HorseShipt_White.svg";
 import { API_BASE_URL } from "../../config/api";
 
 const roleLabels = {
@@ -217,13 +216,8 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <AuthBackground>
-      <div className="flex flex-col md:flex-row items-center justify-center w-full max-w-6xl gap-20">
-        <div className="flex items-center justify-center w-full md:w-[1168px] h-[64px] gap-4 opacity-100">
-          <img src={loginLogo} alt="Logo" className="h-full object-contain" />
-        </div>
-
-        <div className="bg-white/[0.97] backdrop-blur-md rounded-lg p-6 md:p-8 shadow-md flex flex-col justify-center w-full max-w-sm gap-4">
+    <AuthLayout>
+        <div className="auth-card">
           <h1 className="text-xl sm:text-2xl font-semibold text-gray-800 justify-center text-center mb-4">
             {step === "email"
               ? "Forgot Password"
@@ -256,7 +250,8 @@ const ForgotPasswordPage = () => {
                       key={value}
                       type="button"
                       onClick={() => setRole(value)}
-                      className={`flex-1 py-1 text-xs font-medium  ${
+                      aria-pressed={role === value}
+                      className={`auth-role flex-1 py-1 text-xs font-medium  ${
                         role === value
                           ? "bg-[#BF9B53] text-white"
                           : "bg-gray-200 text-gray-700 border border-gray-300"
@@ -352,8 +347,7 @@ const ForgotPasswordPage = () => {
             </Link>
           </div>
         </div>
-      </div>
-    </AuthBackground>
+    </AuthLayout>
   );
 };
 

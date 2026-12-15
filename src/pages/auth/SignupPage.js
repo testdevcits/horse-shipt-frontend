@@ -1,4 +1,4 @@
-import AuthBackground from "../../components/auth/AuthBackground";
+import AuthLayout from "../../components/auth/AuthLayout";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
@@ -7,7 +7,6 @@ import Button from "../../components/common/Button";
 import Toast from "../../components/common/Toast";
 import { FcGoogle } from "react-icons/fc";
 import { useAuth } from "../../contexts/AuthContext";
-import loginLogo from "../../assets/images/HorseShipt_White.svg";
 import { FiArrowLeft, FiEye, FiEyeOff, FiRefreshCw } from "react-icons/fi";
 import { API_BASE_URL } from "../../config/api";
 
@@ -257,15 +256,8 @@ const SignupPage = () => {
   };
 
   return (
-    <AuthBackground>
-      <div className="flex flex-col md:flex-row items-center justify-center w-full max-w-6xl gap-20">
-        {/* Logo */}
-        <div className="flex items-center justify-center w-full md:w-[1168px] h-[64px] gap-4 opacity-100">
-          <img src={loginLogo} alt="Logo" className="h-full object-contain" />
-        </div>
-
-        {/* Form */}
-        <div className="bg-white/[0.97] backdrop-blur-md rounded-lg p-6 md:p-8 shadow-md flex flex-col justify-center w-full max-w-sm gap-4">
+    <AuthLayout>
+        <div className="auth-card">
           {otpStep ? (
             <div className="flex flex-col gap-4">
               <button
@@ -381,7 +373,7 @@ const SignupPage = () => {
                     <Field
                       name="email"
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder="you@example.com"
                       className="w-full border rounded p-2 text-xs mt-1"
                     />
                     <ErrorMessage
@@ -466,16 +458,15 @@ const SignupPage = () => {
                   </div>
 
                   {/* Role */}
-                  <p className="text-xs font-medium text-gray-700 mt-1">
-                    Select your role:
-                  </p>
-
+                  <fieldset className="auth-role-group">
+                    <legend>Select your role</legend>
                   <div className="flex gap-2">
                     {["shipper", "customer"].map((r) => (
                       <button
                         key={r}
                         type="button"
-                        className={`flex-1 py-1 text-xs font-medium  ${
+                        aria-pressed={values.role === r}
+                        className={`auth-role flex-1 py-1 text-xs font-medium  ${
                           values.role === r
                             ? "bg-[#BF9B53] text-white"
                             : "bg-gray-200 text-gray-700 border border-gray-500"
@@ -486,6 +477,7 @@ const SignupPage = () => {
                       </button>
                     ))}
                   </div>
+                  </fieldset>
 
                   <ErrorMessage
                     name="role"
@@ -502,8 +494,9 @@ const SignupPage = () => {
                   <Button
                     type="button"
                     disabled={!values.role}
+                    variant="google"
                     onClick={() => handleGoogleSignup(values.role)}
-                    className="flex items-center justify-center gap-2 border border-gray-300 text-black rounded-full text-xs py-1.5"
+                    className="auth-google flex items-center justify-center gap-2"
                   >
                     <FcGoogle size={16} /> Continue with Google
                   </Button>
@@ -514,8 +507,7 @@ const SignupPage = () => {
             </>
           )}
         </div>
-      </div>
-    </AuthBackground>
+    </AuthLayout>
   );
 };
 

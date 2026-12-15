@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDriverAuth } from "../../contexts/DriverAuthContext";
 import Button from "../../components/common/Button";
-import AuthBackground from "../../components/auth/AuthBackground";
+import AuthLayout from "../../components/auth/AuthLayout";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 const DriverLoginPage = () => {
@@ -29,8 +29,8 @@ const DriverLoginPage = () => {
   };
 
   return (
-    <AuthBackground>
-      <div className="w-full max-w-md bg-white/[0.97] backdrop-blur-md rounded-lg p-8 md:p-12 shadow-md flex flex-col items-center">
+    <AuthLayout>
+      <div className="auth-card">
         <h1 className="text-2xl md:text-3xl font-semibold text-gray-800 mb-4 text-center">
           Driver Login
         </h1>
@@ -100,7 +100,7 @@ const DriverLoginPage = () => {
           </Link>
         </div>
       </div>
-    </AuthBackground>
+    </AuthLayout>
   );
 };
 

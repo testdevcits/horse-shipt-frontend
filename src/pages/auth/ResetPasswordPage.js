@@ -1,7 +1,6 @@
-import AuthBackground from "../../components/auth/AuthBackground";
+import AuthLayout from "../../components/auth/AuthLayout";
 import React, { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import loginLogo from "../../assets/images/loginLogo.png";
 
 const ResetPasswordPage = () => {
   const [password, setPassword] = useState("");
@@ -31,15 +30,9 @@ const ResetPasswordPage = () => {
   };
 
   return (
-    <AuthBackground>
-      <div className="max-w-md w-full bg-white/[0.97] backdrop-blur-md rounded-2xl shadow-lg p-8">
-        <div className="flex justify-center mb-6">
-          <img
-            src={loginLogo}
-            alt="Logo"
-            className="w-24 h-24 object-contain"
-          />
-        </div>
+    <AuthLayout>
+      <div className="auth-card">
+
 
         <h2 className="text-2xl font-montserrat font-semibold text-gray-900 text-center mb-4">
           Reset Your Password
@@ -114,7 +107,7 @@ const ResetPasswordPage = () => {
           </button>
         </form>
       </div>
-    </AuthBackground>
+    </AuthLayout>
   );
 };
 

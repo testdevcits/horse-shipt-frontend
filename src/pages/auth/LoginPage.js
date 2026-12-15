@@ -1,4 +1,4 @@
-import AuthBackground from "../../components/auth/AuthBackground";
+import AuthLayout from "../../components/auth/AuthLayout";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -7,7 +7,6 @@ import * as Yup from "yup";
 import Button from "../../components/common/Button";
 import Toast from "../../components/common/Toast";
 import { FcGoogle } from "react-icons/fc";
-import loginLogo from "../../assets/images/HorseShipt_White.svg";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { API_BASE_URL } from "../../config/api";
 
@@ -123,26 +122,20 @@ const LoginPage = () => {
   };
 
   return (
-    <AuthBackground>
-      <div className="flex flex-col md:flex-row items-center justify-center w-full max-w-6xl gap-20">
-        {/* Logo */}
-        <div className="flex items-center justify-center w-full md:w-[1168px] h-[64px] gap-4 opacity-100">
-          <img src={loginLogo} alt="Logo" className="h-full object-contain" />
-        </div>
-
-        <div className="bg-white/[0.97] backdrop-blur-md rounded-lg p-6 md:p-8 shadow-md flex flex-col justify-center w-full max-w-sm gap-4">
+    <AuthLayout>
+        <div className="auth-card">
           <h1 className="text-xl sm:text-2xl font-semibold text-start text-gray-800">
             Welcome Back
           </h1>
 
           <p className="text-xs text-gray-600">
             Don't have an account?{" "}
-            <span
+            <Link
+              to="/signup"
               className="text-[#BF9B53] font-medium cursor-pointer hover:underline"
-              onClick={() => navigate("/signup")}
             >
               Create an account
-            </span>
+            </Link>
           </p>
 
           <Formik
@@ -165,7 +158,7 @@ const LoginPage = () => {
                     <Field
                       name="email"
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder="you@example.com"
                       className="w-full border rounded p-2 text-xs mt-1"
                     />
                     <ErrorMessage
@@ -191,6 +184,7 @@ const LoginPage = () => {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                         className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
                       >
                         {showPassword ? (
@@ -208,16 +202,15 @@ const LoginPage = () => {
                   </div>
 
                   {/* Role selection */}
-                  <p className="text-xs font-medium text-gray-700 mt-1">
-                    Select your role:
-                  </p>
-
+                  <fieldset className="auth-role-group">
+                    <legend>Select your role</legend>
                   <div className="flex gap-2">
                     {["shipper", "customer"].map((r) => (
                       <button
                         key={r}
                         type="button"
-                        className={`flex-1 py-1  text-xs font-medium  ${
+                        aria-pressed={values.role === r}
+                        className={`auth-role flex-1 py-1  text-xs font-medium  ${
                           values.role === r
                             ? "bg-[#BF9B53] text-white"
                             : "bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-500"
@@ -228,6 +221,7 @@ const LoginPage = () => {
                       </button>
                     ))}
                   </div>
+                  </fieldset>
 
                   <ErrorMessage
                     name="role"
@@ -235,7 +229,7 @@ const LoginPage = () => {
                     className="text-xs text-red-500"
                   />
 
-                  <div className="flex flex-col gap-3 mt-4">
+                  <div className="auth-actions flex flex-col">
                     <Button
                       type="submit"
                       disabled={!canSubmit}
@@ -259,16 +253,17 @@ const LoginPage = () => {
 
                     <Button
                       type="button"
+                      variant="google"
                       onClick={() => handleGoogleLogin(values.role)}
                       disabled={!values.role}
-                      className="w-full flex items-center bg-gray-500 justify-center gap-2 px-4 py-2 text-sm rounded-lg border border-gray-300 transition disabled:opacity-50"
+                      className="auth-google w-full flex items-center justify-center gap-2 px-4 py-2 text-sm rounded-lg border border-gray-300 transition disabled:opacity-50"
                     >
                       <FcGoogle size={18} />
                       Continue with Google
                     </Button>
                   </div>
 
-                  <div className="mt-2 w-full text-end">
+                  <div className="auth-footer">
                     <Link
                       to="/forgot-password"
                       className="text-[#BF9B53] cursor-pointer hover:text-black mr-4"
@@ -287,8 +282,7 @@ const LoginPage = () => {
             }}
           </Formik>
         </div>
-      </div>
-    </AuthBackground>
+    </AuthLayout>
   );
 };
 
