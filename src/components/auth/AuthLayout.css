@@ -1,6 +1,6 @@
 .auth-layout { width: 100%; max-width: 1680px; display: flex; align-items: center; justify-content: space-between; gap: 64px; padding: 48px 0; }
 .auth-intro { width: 520px; max-width: 100%; color: #fff; }
-.auth-logo { width: 280px; max-width: 100%; height: auto; object-fit: contain; object-position: left center; margin-bottom: 28px; }
+.auth-logo { width: 360px; max-width: 100%; height: auto; object-fit: contain; object-position: left center; margin-bottom: 28px; }
 .auth-intro h2 { font-size: 44px; font-weight: 750; line-height: 1.17; letter-spacing: -.6px; margin: 0 0 18px; }
 .auth-intro h2 span, .auth-stats strong { color: #bf9b53; }
 .auth-intro > p { font-size: 16px; line-height: 1.7; color: #eee; margin: 0; }
@@ -31,7 +31,7 @@
 .auth-card button:focus-visible, .auth-card a:focus-visible { outline: 2px solid #bf9b53; outline-offset: 3px; }
 @media (max-width: 1750px) { .auth-layout { padding-left: 5%; padding-right: 5%; } }
 @media (max-width: 1050px) { .auth-layout { gap: 40px; padding-left: 2%; padding-right: 2%; } .auth-intro h2 { font-size: 36px; } .auth-card { flex-basis: 410px; padding: 32px 28px; } }
-@media (max-width: 767px) { .auth-layout { flex-direction: column; gap: 32px; padding: 24px 0; } .auth-intro { width: 440px; } .auth-logo { width: 220px; margin-bottom: 22px; } .auth-intro h2 { font-size: 32px; } .auth-intro > p { font-size: 14px; } .auth-stats { margin-top: 18px; gap: 24px; } .auth-stats strong { font-size: 20px; } .auth-card { flex: auto; padding: 30px 24px; } }
+@media (max-width: 767px) { .auth-layout { flex-direction: column; gap: 32px; padding: 24px 0; } .auth-intro { width: 440px; } .auth-logo { width: 280px; margin-bottom: 22px; } .auth-intro h2 { font-size: 32px; } .auth-intro > p { font-size: 14px; } .auth-stats { margin-top: 18px; gap: 24px; } .auth-stats strong { font-size: 20px; } .auth-card { flex: auto; padding: 30px 24px; } }
 
 /* Keep the original photo, with extra contrast behind the introduction. */
 .auth-screen::before {

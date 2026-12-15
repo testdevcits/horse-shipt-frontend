@@ -2,7 +2,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useRef,
   useState,
 } from "react";
 import { BACKEND_BASE_URL as API_BASE_URL } from "../../config/api";
@@ -13,70 +13,47 @@ export const LegalProvider = ({ children }) => {
   const [privacyPolicies, setPrivacyPolicies] = useState([]);
   const [termsConditions, setTermsConditions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const pendingRequests = useRef(new Map());
 
- 
-  const fetchPrivacyPolicies = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const res = await fetch(
-        `${API_BASE_URL}/api/admin/privacy-policy/active`
-      );
-      const data = await res.json();
-
-      if (data.success) {
-        const activePolicies = data.data
-          .filter((p) => p.isActive)
-          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-        setPrivacyPolicies(activePolicies);
-      } else {
-        setPrivacyPolicies([]);
-      }
-    } catch (error) {
-      
-      setPrivacyPolicies([]);
-    } finally {
-      setLoading(false);
+  // Only legal pages request these documents. Share requests already in flight,
+  // including repeated effects during development StrictMode checks.
+  const fetchDocument = useCallback((path, setDocuments) => {
+    if (pendingRequests.current.has(path)) {
+      return pendingRequests.current.get(path);
     }
+
+    setLoading(true);
+    const request = (async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/admin/${path}/active`);
+        if (!response.ok) throw new Error("Unable to load legal document");
+        const data = await response.json();
+        const documents = data.success && Array.isArray(data.data)
+          ? data.data
+              .filter((document) => document.isActive)
+              .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+          : [];
+        setDocuments(documents);
+      } catch {
+        setDocuments([]);
+      } finally {
+        pendingRequests.current.delete(path);
+        setLoading(pendingRequests.current.size > 0);
+      }
+    })();
+
+    pendingRequests.current.set(path, request);
+    return request;
   }, []);
 
-  // =========================
-  // GET TERMS & CONDITIONS (ACTIVE)
-  // =========================
-  const fetchTermsConditions = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const res = await fetch(
-        `${API_BASE_URL}/api/admin/terms-condition/active`
-      );
-      const data = await res.json();
-
-      if (data.success) {
-        const activeTerms = data.data
-          .filter((t) => t.isActive)
-          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-        setTermsConditions(activeTerms);
-      } else {
-        setTermsConditions([]);
-      }
-    } catch (error) {
-      
-      setTermsConditions([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // =========================
-  // INITIAL LOAD
-  // =========================
-  useEffect(() => {
-    fetchPrivacyPolicies();
-    fetchTermsConditions();
-  }, [fetchPrivacyPolicies, fetchTermsConditions]);
+  const fetchPrivacyPolicies = useCallback(
+    () => fetchDocument("privacy-policy", setPrivacyPolicies),
+    [fetchDocument]
+  );
+  const fetchTermsConditions = useCallback(
+    () => fetchDocument("terms-condition", setTermsConditions),
+    [fetchDocument]
+  );
 
   return (
     <LegalContext.Provider
@@ -86,10 +63,10 @@ export const LegalProvider = ({ children }) => {
         loading,
         refreshPrivacyPolicies: fetchPrivacyPolicies,
         refreshTermsConditions: fetchTermsConditions,
-        refreshLegal: () => {
-          fetchPrivacyPolicies();
-          fetchTermsConditions();
-        },
+        refreshLegal: () => Promise.all([
+          fetchPrivacyPolicies(),
+          fetchTermsConditions(),
+        ]),
       }}
     >
       {children}
