@@ -28,6 +28,7 @@ const CustomerLayout = () => {
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
   const sidebarOffset = isDesktop ? (sidebarOpen ? 256 : 80) : 0;
   const isChatPage = location.pathname === "/customer/chats";
+  const isOrdersPage = location.pathname === "/customer/orders";
   const popupRef = useRef(null)
   const displayedProfileImage =
     (typeof profileImage === "string" ? profileImage : profileImage?.url) ||
@@ -99,7 +100,7 @@ const CustomerLayout = () => {
   };
 
   return (
-    <div className={`flex flex-col bg-gradient-to-b from-gray-50 to-white ${isChatPage ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
+    <div className={`flex flex-col bg-gradient-to-b from-gray-50 to-white ${isChatPage ? "h-dvh overflow-hidden" : isOrdersPage ? "" : "min-h-screen"}`}>
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm px-4 sm:px-6 lg:px-8 py-3 transition-all duration-300">
         <div className="flex items-center justify-between h-auto gap-3">
         <div className="flex items-center gap-2 min-w-0">
@@ -219,7 +220,7 @@ const CustomerLayout = () => {
         </div>
         </div>
       </header>
-      <div className={`relative flex flex-1 ${isChatPage ? "min-h-0 overflow-hidden" : ""}`}>
+      <div className={`relative flex ${isOrdersPage ? "" : "flex-1"} ${isChatPage ? "min-h-0 overflow-hidden" : ""}`}>
         <Sidebar
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
@@ -228,13 +229,13 @@ const CustomerLayout = () => {
         />
 
         <main
-          className={`flex flex-1 flex-col bg-[#F7F5F1] pb-16 transition-all duration-300 ${isChatPage ? "min-h-0 overflow-hidden" : "overflow-auto"}`}
-          style={{ marginLeft: sidebarOffset }}
+          className={`flex flex-col bg-[#F7F5F1] ${isOrdersPage ? "" : "pb-16 flex-1"} transition-all duration-300 overflow-auto`}
+          style={{ marginLeft: sidebarOffset, width: isOrdersPage ? `calc(100% - ${sidebarOffset}px)` : undefined }}
         >
-          <div className={`flex-1 p-4 sm:p-6 md:p-8 ${isChatPage ? "min-h-0" : ""}`}>
+          <div className={`${isOrdersPage ? "" : "flex-1"} p-4 sm:p-6 md:p-8`}>
             <Outlet />
           </div>
-          <LegalFooter leftOffset={sidebarOffset} />
+          <LegalFooter leftOffset={sidebarOffset} staticPosition={isOrdersPage} />
         </main>
       </div>
       <ConfirmModal

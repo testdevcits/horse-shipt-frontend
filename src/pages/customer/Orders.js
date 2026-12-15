@@ -19,6 +19,8 @@ import {
   FiEdit2,
   FiNavigation,
   FiFileText,
+  FiChevronRight,
+  FiImage,
 } from "react-icons/fi";
 
 /* ─────────────────────────────────────────
@@ -68,8 +70,24 @@ const StatusChip = ({ status }) => {
    HorseCard
 ───────────────────────────────────────── */
 const HorseCard = ({ horse, idx }) => {
-  const openDoc = (url) => {
-    window.open(url, "_blank", "noopener,noreferrer");
+  const openDoc = async (url) => {
+    if (!url) return;
+    const preview = window.open("about:blank", "_blank");
+    // Opening a blob URL avoids Cloudinary's raw-file download disposition and
+    // lets the browser render PDFs/images first. Users can still download from
+    // the browser preview when needed.
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Unable to preview document");
+      const blobUrl = URL.createObjectURL(await response.blob());
+      if (preview) {
+        preview.location.href = blobUrl;
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      } else URL.revokeObjectURL(blobUrl);
+    } catch {
+      if (preview) preview.location.href = url;
+      else window.open(url, "_blank", "noopener,noreferrer");
+    }
   };
 
   return (
@@ -641,14 +659,21 @@ const ShipmentRow = ({ s, onView }) => {
 
   return (
     <div
-      className={`bg-white border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all duration-200 w-full ${
-        isCancelled ? "opacity-70" : ""
-      }`}
+      onClick={() => onView(s)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onView(s);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      className={`bg-white border border-gray-200 rounded-md overflow-hidden hover:shadow-md transition-all duration-200 w-full ${isCancelled ? "opacity-70" : ""} cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#BF9B53]/50`}
     >
       {/* Desktop View - Horizontal Layout */}
       <div className="hidden sm:flex items-center gap-3">
         {/* Image */}
-        <div className="w-16 h-16 shrink-0 overflow-hidden border border-gray-300">
+        <div className="w-28 shrink-0 self-stretch min-h-[106px] flex items-center justify-center bg-[#F5EDDC] text-[#BF9B53]">
           {firstHorseImage ? (
             <img
               src={firstHorseImage}
@@ -656,15 +681,7 @@ const ShipmentRow = ({ s, onView }) => {
               className="w-full h-full object-cover"
             />
           ) : (
-            <div
-              className={`w-full h-full flex items-center justify-center text-2xl ${
-                isCancelled
-                  ? "bg-red-100 text-red-500"
-                  : "bg-[#BF9B53] text-white"
-              }`}
-            >
-              <LiaHorseHeadSolid />
-            </div>
+            <FiImage size={24} strokeWidth={1.8} />
           )}
         </div>
 
@@ -679,11 +696,6 @@ const ShipmentRow = ({ s, onView }) => {
             {pendingQuestionCount > 0 && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5  text-xs font-bold uppercase bg-red-100 text-red-700">
                 Question - {pendingQuestionCount}
-              </span>
-            )}
-            {quoteCount > 0 && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold uppercase bg-amber-100 text-amber-700">
-                {quoteCount} {quoteCount === 1 ? "quote" : "quotes"} available
               </span>
             )}
           </div>
@@ -714,13 +726,16 @@ const ShipmentRow = ({ s, onView }) => {
           </div>
         </div>
 
-        {/* Button */}
-        <button
-          onClick={() => onView(s)}
-          className="shrink-0 px-4 py-2 bg-[#BF9B53] hover:bg-[#A88A47] text-white font-bold text-xs transition-all duration-200 shadow-sm hover:shadow-md"
-        >
-          View
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {quoteCount > 0 && (
+            <div className="min-w-[76px] rounded-lg border border-[#BF9B53] bg-[#F5EDDC] px-3 py-2 text-center text-[#8A651F]">
+              <div className="text-lg font-bold leading-none">{quoteCount}</div>
+              <div className="mt-1 text-[10px] font-bold uppercase tracking-wide">{quoteCount === 1 ? "Quote" : "Quotes"}</div>
+            </div>
+          )}
+          <FiChevronRight className="text-slate-400" size={22} />
+        </div>
+
       </div>
 
       {/* Mobile View - Vertical Layout */}
@@ -758,11 +773,6 @@ const ShipmentRow = ({ s, onView }) => {
                   Question - {pendingQuestionCount}
                 </span>
               )}
-              {quoteCount > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-700">
-                  {quoteCount} {quoteCount === 1 ? "quote" : "quotes"}
-                </span>
-              )}
             </div>
             <p className="text-xs font-semibold text-gray-700 truncate">
               {truncateText(s.pickupLocation, 30)}
@@ -792,13 +802,6 @@ const ShipmentRow = ({ s, onView }) => {
           </div>
         </div>
 
-        {/* Button */}
-        <button
-          onClick={() => onView(s)}
-          className="w-full py-2.5 bg-[#BF9B53] hover:bg-[#A88A47] text-white font-bold text-xs rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
-        >
-          View Details
-        </button>
       </div>
     </div>
   );
