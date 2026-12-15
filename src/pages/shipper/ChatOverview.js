@@ -103,13 +103,16 @@ const ChatOverview = () => {
   const chatEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const activeRoomIdRef = useRef(null);
+  const inFlightFetchRef = useRef(new Map());
 
   const fetchRoomMessages = useCallback(
     async (nextRoomId, { silent = false } = {}) => {
       if (!nextRoomId || !token) return;
+      const fetchKey = String(nextRoomId);
+      if (inFlightFetchRef.current.has(fetchKey)) return inFlightFetchRef.current.get(fetchKey);
 
       if (!silent) setMessagesLoading(true);
-      try {
+      const request = (async () => { try {
         const messagesRes = await axios.get(
           `${API_BASE_URL}/shipper/chat/rooms/${nextRoomId}/messages`,
           { headers: { Authorization: `Bearer ${token}` } }
@@ -127,7 +130,9 @@ const ChatOverview = () => {
         }
       } finally {
         if (!silent) setMessagesLoading(false);
-      }
+      } })();
+      inFlightFetchRef.current.set(fetchKey, request);
+      try { return await request; } finally { inFlightFetchRef.current.delete(fetchKey); }
     },
     [token]
   );
