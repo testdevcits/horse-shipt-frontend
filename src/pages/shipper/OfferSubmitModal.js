@@ -73,11 +73,18 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
   };
 
   const validationSchema = Yup.object({
-    totalPrice: Yup.number().required("Required"),
+    totalPrice: Yup.number()
+      .typeError("Enter a valid amount")
+      .required("Required")
+      .moreThan(0, "Amount must be greater than 0")
+      .max(10000, "Maximum amount is $10,000")
+      .test("money", "Maximum 2 decimal places allowed", (value) => !value || /^\d+(\.\d{1,2})?$/.test(String(value))),
     cancellationWindowDays: Yup.number()
       .typeError("Must be a number")
       .required("Required")
-      .min(0, "Must be 0 or more"),
+      .min(0, "Must be 0 or more")
+      .max(99, "Maximum is 99 days")
+      .integer("Must be a whole number"),
   });
 
   const handleSubmit = async (values, { setSubmitting, resetForm }) => {
@@ -259,6 +266,8 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
                         <Field
                           name="totalPrice"
                           type="number"
+                          maxLength={7}
+                          max={10000}
                           placeholder="0.00"
                           step="0.01"
                           className="w-full pl-10 pr-4 py-3 sm:py-3.5 border-2 border-slate-300 rounded-md focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm sm:text-base transition-all duration-200 font-semibold"
@@ -303,8 +312,12 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
                       </label>
                       <Field
                         name="cancellationWindowDays"
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={2}
                         min="0"
+                        max="99"
+                        onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 2); }}
                         placeholder="e.g., 2"
                         className="w-full px-4 py-3 sm:py-3.5 border-2 border-slate-300 rounded-md focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 text-sm sm:text-base transition-all duration-200"
                       />
