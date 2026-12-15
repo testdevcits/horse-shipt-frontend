@@ -122,7 +122,8 @@ const VehiclePage = () => {
       .typeError("Number of stalls must be a number")
       .required("Number of stalls is required")
       .positive("Must be positive")
-      .integer("Must be an integer"),
+      .integer("Must be an integer")
+      .max(99, "Maximum 99 stalls allowed"),
 
     stallSize: Yup.string().trim().required("Stall size is required"),
   });
@@ -552,8 +553,13 @@ const VehiclePage = () => {
                       Number of Stalls
                     </label>
                     <Field
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={2}
                       name="numberOfStalls"
+                      onInput={(e) => {
+                        e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 2);
+                      }}
                       className={`w-full rounded-sm px-2.5 py-1.5 ${(touched.numberOfStalls || submitCount > 0) &&
                         errors.numberOfStalls
                         ? "border border-red-400"

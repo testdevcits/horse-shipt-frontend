@@ -16,7 +16,7 @@ import {
   RiRefreshLine,
   RiTimeLine,
 } from "react-icons/ri";
-import { FiCreditCard, FiSearch } from "react-icons/fi";
+import { FiCreditCard, FiSearch, FiX } from "react-icons/fi";
 import axios from "axios";
 import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "react-toastify";
@@ -868,7 +868,18 @@ const ShipperQuotesPage = () => {
       {vehicleModalOpen && selectedQuote && (
         <div className="fixed inset-0 z-[99999] bg-black/50 flex justify-center items-center">
           <div className="relative z-[100000] bg-white p-6 w-[90%] max-w-md">
-            <h3 className="text-lg font-semibold mb-3">Assign Vehicle</h3>
+            <button
+              type="button"
+              onClick={() => {
+                setVehicleModalOpen(false);
+                setSelectedVehicleId(null);
+              }}
+              aria-label="Close assign vehicle modal"
+              className="absolute right-4 top-4 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <FiX size={20} />
+            </button>
+            <h3 className="pr-8 text-lg font-semibold mb-3">Assign Vehicle</h3>
             <CustomDropdown
               value={selectedVehicleId || ""}
               onChange={(e) => setSelectedVehicleId(e.target.value)}
@@ -882,6 +893,11 @@ const ShipperQuotesPage = () => {
                 </option>
               ))}
             </CustomDropdown>
+            {vehicles.length === 0 && (
+              <p className="mb-4 text-xs text-slate-500">
+                No vehicles found. Add a vehicle before assigning one to this quote.
+              </p>
+            )}
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setVehicleModalOpen(false)}
@@ -889,8 +905,20 @@ const ShipperQuotesPage = () => {
               >
                 Cancel
               </button>
-              <button
-                onClick={async () => {
+              {vehicles.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVehicleModalOpen(false);
+                    navigate("/shipper/vehicles");
+                  }}
+                  className="px-4 py-2 bg-[#997C42] text-white"
+                >
+                  Add Vehicle
+                </button>
+              ) : (
+                <button
+                  onClick={async () => {
                   if (!selectedVehicleId)
                     return showToast("Select a vehicle", "error");
                   const res = await assignVehicleToQuote(
@@ -904,11 +932,13 @@ const ShipperQuotesPage = () => {
                     setActiveTab("in_transit");
                     getMyQuotes();
                   } else showToast("Failed to assign vehicle", "error");
-                }}
-                className="px-4 py-2 bg-[#997C42] text-white"
-              >
-                Assign
-              </button>
+                  }}
+                  disabled={!selectedVehicleId}
+                  className="px-4 py-2 bg-[#997C42] text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Assign
+                </button>
+              )}
             </div>
           </div>
         </div>
