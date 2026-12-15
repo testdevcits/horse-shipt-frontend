@@ -138,7 +138,9 @@ const HorseCard = ({ horse, idx }) => {
 
         {/* Documents — open in new tab via window.open */}
         {(horse.documents?.coggins?.url ||
-          horse.documents?.healthCertificate?.url) && (
+          horse.documents?.healthCertificate?.url ||
+          horse.documents?.other?.url ||
+          horse.otherDocuments?.url) && (
           <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
             <p className="w-full text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
               Documents
@@ -157,6 +159,14 @@ const HorseCard = ({ horse, idx }) => {
                 className="flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors"
               >
                 📋 Health Cert
+              </button>
+            )}
+            {(horse.documents?.other?.url || horse.otherDocuments?.url) && (
+              <button
+                onClick={() => openDoc(horse.documents?.other?.url || horse.otherDocuments?.url)}
+                className="flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors"
+              >
+                📎 Other Document
               </button>
             )}
           </div>
