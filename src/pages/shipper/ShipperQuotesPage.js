@@ -616,7 +616,7 @@ const ShipperQuotesPage = () => {
                       <QuoteFact
                         icon={<FiCreditCard size={15} />}
                         label="Payment"
-                        value={`${quote.paymentMethod || "card"} / ${quote.paymentStatus || "pending"
+                        value={`${formatTitleCase(quote.paymentMethod || "card")} / ${formatTitleCase(quote.paymentStatus || "pending")
                           }`}
                       />
                       <QuoteFact
@@ -627,7 +627,7 @@ const ShipperQuotesPage = () => {
                       <QuoteFact
                         icon={<RiRefreshLine size={16} />}
                         label="Refund"
-                        value={quote.refundStatus || "Pending"}
+                        value={formatTitleCase(quote.refundStatus || "pending")}
                       />
                     </div>
 
