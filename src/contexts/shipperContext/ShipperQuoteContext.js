@@ -187,10 +187,10 @@ export const ShipperQuoteProvider = ({ children }) => {
 
       return { success: true };
     } catch (err) {
-      Toast.error(
-        err.response?.data?.message || err.message || "Failed to assign vehicle"
-      );
-      return { success: false };
+      const message =
+        err.response?.data?.message || err.message || "Failed to assign vehicle";
+      Toast.error(message);
+      return { success: false, message };
     } finally {
       setLoading(false);
     }
