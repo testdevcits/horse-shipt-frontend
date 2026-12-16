@@ -351,6 +351,7 @@ const ShipperQuotesPage = () => {
   const [vehicles, setVehicles] = useState([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState(null);
   const [vehicleModalOpen, setVehicleModalOpen] = useState(false);
+  const [vehicleError, setVehicleError] = useState("");
 
   const tabsContainerRef = useRef(null);
   const [activeTab, setActiveTab] = useState("all");
@@ -873,6 +874,7 @@ const ShipperQuotesPage = () => {
               onClick={() => {
                 setVehicleModalOpen(false);
                 setSelectedVehicleId(null);
+                setVehicleError("");
               }}
               aria-label="Close assign vehicle modal"
               className="absolute right-4 top-4 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
@@ -882,7 +884,10 @@ const ShipperQuotesPage = () => {
             <h3 className="pr-8 text-lg font-semibold mb-3">Assign Vehicle</h3>
             <CustomDropdown
               value={selectedVehicleId || ""}
-              onChange={(e) => setSelectedVehicleId(e.target.value)}
+              onChange={(e) => {
+                setSelectedVehicleId(e.target.value);
+                setVehicleError("");
+              }}
               className="w-full p-2 border mb-4"
             >
               <option value="">Select vehicle</option>
@@ -893,6 +898,11 @@ const ShipperQuotesPage = () => {
                 </option>
               ))}
             </CustomDropdown>
+            {vehicleError && (
+              <p className="mb-3 text-sm font-medium text-red-600" role="alert">
+                {vehicleError}
+              </p>
+            )}
             {vehicles.length === 0 && (
               <p className="mb-4 text-xs text-slate-500">
                 No vehicles found. Add a vehicle before assigning one to this quote.
@@ -920,7 +930,7 @@ const ShipperQuotesPage = () => {
                 <button
                   onClick={async () => {
                   if (!selectedVehicleId)
-                    return showToast("Select a vehicle", "error");
+                    return setVehicleError("Please select a vehicle before assigning.");
                   const res = await assignVehicleToQuote(
                     selectedQuote._id,
                     selectedVehicleId
@@ -931,7 +941,7 @@ const ShipperQuotesPage = () => {
                     setSelectedVehicleId(null);
                     setActiveTab("in_transit");
                     getMyQuotes();
-                  } else showToast("Failed to assign vehicle", "error");
+                  } else setVehicleError(res?.message || "Failed to assign vehicle");
                   }}
                   disabled={!selectedVehicleId}
                   className="px-4 py-2 bg-[#997C42] text-white disabled:cursor-not-allowed disabled:opacity-50"

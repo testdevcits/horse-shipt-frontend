@@ -466,7 +466,7 @@ const SignupPage = () => {
                         key={r}
                         type="button"
                         aria-pressed={values.role === r}
-                        className={`auth-role flex-1 py-1 text-xs font-medium  ${
+                    className={`auth-role flex-1 py-1 text-xs font-medium  ${
                           values.role === r
                             ? "bg-[#BF9B53] text-white"
                             : "bg-gray-200 text-gray-700 border border-gray-500"
@@ -486,7 +486,11 @@ const SignupPage = () => {
                   />
 
                   {/* Submit */}
-                  <Button type="submit" disabled={!canSubmit}>
+                  <Button
+                    type="submit"
+                    disabled={!canSubmit}
+                    className="auth-submit"
+                  >
                     {loading ? "Signing up..." : "Signup"}
                   </Button>
 

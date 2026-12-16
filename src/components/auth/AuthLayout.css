@@ -64,6 +64,7 @@
 .auth-card .auth-actions { gap: 16px; margin-top: 2px; }
 .auth-card button[type="submit"], .auth-card .auth-google { min-height: 48px; }
 .auth-card button[type="submit"]:disabled { background: #e6e1d7; color: #706c63; box-shadow: none; }
+.auth-card button.auth-submit:disabled { background: #e6e1d7; color: #514c43; opacity: 1; }
 .auth-card .auth-google:disabled { background: #f7f6f3; color: #777; opacity: .6; }
 .auth-footer { flex-wrap: wrap; row-gap: 8px; }
 @media (max-width: 1050px) {
