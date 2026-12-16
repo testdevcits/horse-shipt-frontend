@@ -489,9 +489,9 @@ const SignupPage = () => {
                   <Button
                     type="submit"
                     disabled={!canSubmit}
-                    className="auth-submit"
+                    className="auth-submit auth-actions"
                   >
-                    {loading ? "Signing up..." : "Signup"}
+                    {loading ? "Signing up..." : "Sign up"}
                   </Button>
 
                   {/* Google */}
