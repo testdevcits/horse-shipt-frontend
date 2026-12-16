@@ -967,9 +967,9 @@ const AllShipments = () => {
   const handleEditShipment = async () => {
     if (!selected) return;
     try {
-      await fetchShipmentById(selected._id);
+      const shipment = await fetchShipmentById(selected._id);
       navigate(`/customer/new-shipment/${selected._id}`, {
-        state: { editMode: true, shipment: selected },
+        state: { editMode: true, shipment: shipment || selected },
       });
       setSelected(null);
     } catch (err) {
@@ -980,12 +980,12 @@ const AllShipments = () => {
   const handleEditMetadata = async () => {
     if (!selected) return;
     try {
-      await fetchShipmentById(selected._id);
+      const shipment = await fetchShipmentById(selected._id);
       navigate(`/customer/new-shipment/${selected._id}`, {
         state: {
           editMode: true,
           metadataOnly: true,
-          shipment: selected,
+          shipment: shipment || selected,
         },
       });
       setSelected(null);

@@ -75,6 +75,7 @@ export const CustomerShipmentProvider = ({ children }) => {
 
         if (res.data.success) {
           setCurrentShipment(res.data.shipment);
+          return res.data.shipment;
         } else {
           setError(res.data.message || "Failed to fetch shipment");
         }
@@ -145,7 +146,14 @@ export const CustomerShipmentProvider = ({ children }) => {
       );
 
       if (res.data.success) {
-        setShipments((prev) => [res.data.shipment, ...prev]);
+        setShipments((prev) =>
+          prev.some((shipment) => shipment._id === id)
+            ? prev.map((shipment) =>
+                shipment._id === id ? res.data.shipment : shipment
+              )
+            : [res.data.shipment, ...prev]
+        );
+        setCurrentShipment(res.data.shipment);
         return res.data.shipment;
       } else {
         setError(res.data.message || "Failed to create shipment");
