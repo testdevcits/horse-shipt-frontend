@@ -2,12 +2,17 @@ import React, {
   createContext,
   useContext,
   useState,
-  useEffect,
   useCallback,
 } from "react";
 import axios from "axios";
 import { useAuth } from "./AuthContext";
 import { API_BASE_URL } from "../config/api";
+
+/* ===============================
+   Context Setup
+================================ */
+const CustomerNotificationContext = createContext();
+const VAPID_KEY = process.env.REACT_APP_VAPID_PUBLIC_KEY;
 
 const urlBase64ToUint8Array = (base64String) => {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -15,13 +20,6 @@ const urlBase64ToUint8Array = (base64String) => {
   const rawData = window.atob(base64);
   return new Uint8Array([...rawData].map((char) => char.charCodeAt(0)));
 };
-
-/* ===============================
-   Context Setup
-================================ */
-const CustomerNotificationContext = createContext();
-
-const VAPID_KEY = process.env.REACT_APP_VAPID_PUBLIC_KEY;
 
 /* ===============================
    Provider
@@ -33,6 +31,27 @@ export const CustomerNotificationProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [notificationCount, setNotificationCount] = useState(0);
+
+  const subscribeToPush = useCallback(async () => {
+    if (!("serviceWorker" in navigator) || !token) return;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_KEY),
+        });
+      }
+      await axios.post(
+        `${API_BASE_URL}/customer/notifications/subscribe`,
+        { subscription },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (err) {
+      setError("Push subscription failed. Please allow notifications.");
+    }
+  }, [token]);
 
   /* ===============================
      Fetch Notifications
@@ -93,43 +112,8 @@ export const CustomerNotificationProvider = ({ children }) => {
   );
 
   /* ===============================
-     Subscribe to Push Notifications
-  ================================ */
-  const subscribeToPush = useCallback(async () => {
-    if (!("serviceWorker" in navigator) || !token) return;
-
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      let subscription = await registration.pushManager.getSubscription();
-
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_KEY),
-        });
-      }
-
-      await axios.post(
-        `${API_BASE_URL}/customer/notifications/subscribe`,
-        { subscription },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-    } catch (err) {
-      
-      setError("Push subscription failed. Please allow notifications.");
-    }
-  }, [token]);
-
-  /* ===============================
      Effect: Run for logged-in customers
   ================================ */
-  useEffect(() => {
-    if (user && token && user.role === "customer") {
-      fetchNotifications();
-      subscribeToPush();
-    }
-  }, [user, token, fetchNotifications, subscribeToPush]);
-
   /* ===============================
      Provider Value
   ================================ */
@@ -141,6 +125,7 @@ export const CustomerNotificationProvider = ({ children }) => {
         error,
         notificationCount,
         fetchNotifications,
+        subscribeToPush,
         updateNotification,
       }}
     >

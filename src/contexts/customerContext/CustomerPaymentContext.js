@@ -2,7 +2,6 @@ import React, {
   createContext,
   useContext,
   useState,
-  useEffect,
   useCallback,
 } from "react";
 import axios from "axios";
@@ -49,13 +48,6 @@ export const CustomerPaymentProvider = ({ children }) => {
       setLoading(false);
     }
   }, [user]);
-
-  /* ===============================
-     Auto Fetch on Login / Change
-  ================================ */
-  useEffect(() => {
-    fetchPayments();
-  }, [fetchPayments]);
 
   /* ===============================
      Provider Value

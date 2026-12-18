@@ -13,7 +13,7 @@ import { API_BASE_URL } from "../../config/api";
 const ShipperContractContext = createContext();
 
 export const ShipperContractProvider = ({ children }) => {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const [contracts, setContracts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -27,7 +27,7 @@ export const ShipperContractProvider = ({ children }) => {
 
   // ---------------- FETCH CONTRACTS ----------------
   const fetchContracts = useCallback(async () => {
-    if (!token || hasFetched) return;
+    if (!token || user?.role !== "shipper" || hasFetched) return;
 
     setLoading(true);
     try {
@@ -42,7 +42,7 @@ export const ShipperContractProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [token, hasFetched]);
+  }, [token, user?.role, hasFetched]);
 
   useEffect(() => {
     fetchContracts();

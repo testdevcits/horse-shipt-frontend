@@ -75,10 +75,10 @@ export const ReviewProvider = ({ children }) => {
   );
 
   // ================= FETCH TOP RATED SHIPPERS =================
-  const fetchTopRatedShippers = useCallback(async () => {
+  const fetchTopRatedShippers = useCallback(async (params = {}) => {
     setTopShippersLoading(true);
     try {
-      const res = await axios.get(`${API_BASE_URL}/shippers/top-rated`);
+      const res = await axios.get(`${API_BASE_URL}/shippers/top-rated`, { params });
       setTopRatedShippers(res.data?.data || []);
     } catch (err) {
       
@@ -89,7 +89,7 @@ export const ReviewProvider = ({ children }) => {
   }, []);
 
   // ================= FETCH CUSTOMER WISHLIST =================
-  const fetchWishlist = useCallback(async () => {
+  const fetchWishlist = useCallback(async ({ idsOnly = false } = {}) => {
     if (!token) {
       setWishlistShippers([]);
       setWishlistedShipperIds([]);
@@ -99,13 +99,18 @@ export const ReviewProvider = ({ children }) => {
     setWishlistLoading(true);
     try {
       const res = await axios.get(`${API_BASE_URL}/wishlist`, {
+        params: idsOnly ? { idsOnly: true } : undefined,
         headers: { Authorization: `Bearer ${token}` },
       });
       const shippers = res.data?.data || [];
-      setWishlistShippers(shippers);
-      setWishlistedShipperIds(
-        shippers.map((shipper) => String(shipper.id || shipper._id))
-      );
+      if (idsOnly) {
+        setWishlistedShipperIds(shippers.map((id) => String(id)));
+      } else {
+        setWishlistShippers(shippers);
+        setWishlistedShipperIds(
+          shippers.map((shipper) => String(shipper.id || shipper._id))
+        );
+      }
     } catch (err) {
       
       setWishlistShippers([]);
@@ -200,7 +205,7 @@ export const ReviewProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    fetchWishlist();
+    fetchWishlist({ idsOnly: true });
   }, [fetchWishlist]);
 
   return (

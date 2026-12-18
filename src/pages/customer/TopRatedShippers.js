@@ -35,8 +35,8 @@ const TopRatedShippers = ({ dashboardMode = false }) => {
 
   // ===================== LOAD DATA =====================
   useEffect(() => {
-    fetchTopRatedShippers();
-  }, [fetchTopRatedShippers]);
+    fetchTopRatedShippers(dashboardMode ? { limit: 3 } : {});
+  }, [dashboardMode, fetchTopRatedShippers]);
 
   // ===================== FILTER & SORT LOGIC =====================
   const filteredShippers = topRatedShippers.filter((s) => {

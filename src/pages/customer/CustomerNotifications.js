@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Switch from "../../components/common/Switch";
 import Toast from "../../components/common/Toast";
 import { useCustomerNotifications } from "../../contexts/CustomerNotificationContext";
@@ -60,12 +60,17 @@ const notificationsList = [
 ];
 
 const CustomerNotifications = () => {
-  const { notifications, updateNotification, loading } =
+  const { notifications, updateNotification, fetchNotifications, subscribeToPush, loading } =
     useCustomerNotifications();
 
   const [pendingIds, setPendingIds] = useState([]);
   const [localOverrides, setLocalOverrides] = useState({});
   const [selectedNotification, setSelectedNotification] = useState(null);
+
+  useEffect(() => {
+    fetchNotifications();
+    subscribeToPush();
+  }, [fetchNotifications, subscribeToPush]);
 
   const handleToggle = async (id) => {
     if (pendingIds.includes(id)) return;

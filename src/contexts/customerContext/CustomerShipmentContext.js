@@ -2,7 +2,6 @@ import React, {
   createContext,
   useContext,
   useState,
-  useEffect,
   useCallback,
 } from "react";
 import axios from "axios";
@@ -564,15 +563,6 @@ export const CustomerShipmentProvider = ({ children }) => {
       setHorseLoading(false);
     }
   };
-
-  // =====================================================
-  // AUTO FETCH SHIPMENTS ON MOUNT
-  // =====================================================
-  useEffect(() => {
-    if (user && token && user.role === "customer" && shipments.length === 0) {
-      fetchShipments();
-    }
-  }, [user, token, fetchShipments, shipments.length]);
 
   // =====================================================
   // PROVIDER VALUE
