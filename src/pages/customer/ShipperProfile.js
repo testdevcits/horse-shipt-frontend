@@ -1,12 +1,15 @@
 // src/pages/customer/ShipperProfile.js
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Circle, GoogleMap, Marker } from "@react-google-maps/api";
 import { useReview } from "../../contexts/customerContext/ReviewContext";
 import PageLoader from "../../components/common/PageLoader";
 import { GoStar } from "react-icons/go";
 import { IoArrowBack, IoLocationOutline } from "react-icons/io5";
 import { MdEmail } from "react-icons/md";
 import { FaCheckCircle } from "react-icons/fa";
+import { FiEye, FiX } from "react-icons/fi";
+import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import defaultAvatar from "../../assets/images/default-avatar.jpg";
 
 const ShipperProfile = () => {
@@ -17,6 +20,7 @@ const ShipperProfile = () => {
     useReview();
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedAreaIndex, setSelectedAreaIndex] = useState(null);
   const reviewsPerPage = 5;
 
   useEffect(() => {
@@ -24,6 +28,15 @@ const ShipperProfile = () => {
       fetchShipperProfile(id);
     }
   }, [id, fetchShipperProfile]);
+
+  useEffect(() => {
+    if (selectedAreaIndex === null) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setSelectedAreaIndex(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [selectedAreaIndex]);
 
   if (shipperProfileLoading) {
     return <PageLoader text="Loading Shipper Profile..." />;
@@ -59,6 +72,26 @@ const ShipperProfile = () => {
   const preferredAreas = Array.isArray(profile.preferredAreas)
     ? profile.preferredAreas.filter((area) => area?.locationName)
     : [];
+  const selectedArea =
+    selectedAreaIndex === null ? null : preferredAreas[selectedAreaIndex];
+  const selectedAreaPosition = (() => {
+    const coordinates = selectedArea?.coordinates;
+    if (Array.isArray(coordinates?.coordinates) && coordinates.coordinates.length >= 2) {
+      const [longitude, latitude] = coordinates.coordinates;
+      if (latitude != null && longitude != null && Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude))) {
+        return { lat: Number(latitude), lng: Number(longitude) };
+      }
+    }
+    if (
+      coordinates?.latitude != null &&
+      coordinates?.longitude != null &&
+      Number.isFinite(Number(coordinates.latitude)) &&
+      Number.isFinite(Number(coordinates.longitude))
+    ) {
+      return { lat: Number(coordinates.latitude), lng: Number(coordinates.longitude) };
+    }
+    return null;
+  })();
   const indexOfLast = currentPage * reviewsPerPage;
   const indexOfFirst = indexOfLast - reviewsPerPage;
   const currentReviews = reviews.slice(indexOfFirst, indexOfLast);
@@ -139,10 +172,114 @@ const ShipperProfile = () => {
                   {area.locationName}
                   {area.radiusKm ? ` (${area.radiusKm} km)` : ""}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAreaIndex(preferredAreas.indexOf(area))}
+                  aria-label={`View map for ${area.locationName}`}
+                  title="View location on map"
+                  className="ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#735D32] transition hover:bg-[#EFE6D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BF9B53]"
+                >
+                  <FiEye size={17} />
+                </button>
               </li>
             ))}
           </ul>
         </section>
+      )}
+
+      {selectedArea && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedAreaIndex(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="coverage-map-title"
+            className="w-full max-w-3xl overflow-hidden rounded-xl bg-white shadow-2xl"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-gray-100 p-5">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#9A7635]">
+                  Coverage location {selectedAreaIndex + 1} of {preferredAreas.length}
+                </p>
+                <h2 id="coverage-map-title" className="mt-1 break-words text-lg font-semibold text-gray-900">
+                  {selectedArea.locationName}
+                </h2>
+                {selectedArea.radiusKm > 0 && (
+                  <p className="mt-1 text-sm text-gray-500">Coverage radius: {selectedArea.radiusKm} km</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAreaIndex(null)}
+                aria-label="Close map"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+              >
+                <FiX size={20} />
+              </button>
+            </header>
+
+            <div className="p-5">
+              {selectedAreaPosition ? (
+                <GoogleMap
+                  key={`coverage-map-${selectedAreaIndex}`}
+                  mapContainerStyle={{ width: "100%", height: "min(52vh, 420px)" }}
+                  center={selectedAreaPosition}
+                  zoom={selectedArea.radiusKm ? 8 : 12}
+                  options={{
+                    mapId: process.env.REACT_APP_GOOGLE_MAP_ID || "",
+                    streetViewControl: false,
+                    mapTypeControl: true,
+                    fullscreenControl: true,
+                  }}
+                >
+                  <Marker position={selectedAreaPosition} title={selectedArea.locationName} />
+                  {selectedArea.radiusKm > 0 && (
+                    <Circle
+                      center={selectedAreaPosition}
+                      radius={Number(selectedArea.radiusKm) * 1000}
+                      options={{
+                        fillColor: "#BF9B53",
+                        fillOpacity: 0.16,
+                        strokeColor: "#9A7635",
+                        strokeOpacity: 0.8,
+                        strokeWeight: 2,
+                      }}
+                    />
+                  )}
+                </GoogleMap>
+              ) : (
+                <div className="flex h-64 items-center justify-center rounded-lg bg-gray-50 px-6 text-center text-sm text-gray-500">
+                  Map coordinates are not available for this coverage location.
+                </div>
+              )}
+
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAreaIndex((index) => (index - 1 + preferredAreas.length) % preferredAreas.length)}
+                  disabled={preferredAreas.length < 2}
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <MdChevronLeft size={19} /> Previous
+                </button>
+                <span className="text-xs text-gray-500">{selectedAreaIndex + 1} / {preferredAreas.length}</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAreaIndex((index) => (index + 1) % preferredAreas.length)}
+                  disabled={preferredAreas.length < 2}
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next <MdChevronRight size={19} />
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
       )}
 
       {/* Stats */}

@@ -48,6 +48,11 @@ export const ShipperQuoteProvider = ({ children }) => {
   const [acceptedQuote] = useState(null);
   const [loading, setLoading] = useState(false);
   const quotesRequestRef = useRef(false);
+  const quotesRef = useRef(quotes);
+
+  useEffect(() => {
+    quotesRef.current = quotes;
+  }, [quotes]);
 
   // ---------------- ADD QUOTE ----------------
   const addQuote = async (data) => {
@@ -85,7 +90,7 @@ export const ShipperQuoteProvider = ({ children }) => {
   // ---------------- GET MY QUOTES ----------------
   const getMyQuotes = useCallback(async () => {
     if (!token) return [];
-    if (quotesRequestRef.current) return quotes;
+    if (quotesRequestRef.current) return quotesRef.current;
 
     quotesRequestRef.current = true;
     setLoading(true);
