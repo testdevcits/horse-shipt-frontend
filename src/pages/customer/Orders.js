@@ -1188,14 +1188,22 @@ const AllShipments = () => {
       )}
 
       <div className="w-full max-w-full mx-auto">
-        <div className="flex flex-col gap-2 mb-4">
+        <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">My Shipments</h1>
             <p className="text-xs text-gray-500 mt-0.5">
               Manage and track all your horse transport requests
             </p>
           </div>
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap sm:justify-end">
+            <button
+              type="button"
+              onClick={() => navigate("/customer/new-shipment")}
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#BF9B53] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#a78342] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BF9B53] focus-visible:ring-offset-2"
+            >
+              <span aria-hidden="true" className="text-lg leading-none">+</span>
+              New Shipment
+            </button>
             <div className="bg-[#BF9B53] rounded-sm px-3 py-2 text-center min-w-14">
               <p className="text-lg font-bold text-white leading-none">
                 {shipments.length}

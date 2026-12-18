@@ -12,13 +12,18 @@ const CustomCalendar = ({
 }) => {
   const [currentMonth, setCurrentMonth] = useState(dayjs());
   const [selectedDates, setSelectedDates] = useState(initialSelected);
+  const firstAllowedMonth = minDate ? dayjs(minDate).startOf("month") : dayjs().startOf("month");
+  const canGoToPreviousMonth = currentMonth.isAfter(firstAllowedMonth, "month");
 
   const startOfMonth = currentMonth.startOf("month");
   const daysInMonth = currentMonth.daysInMonth();
   const firstDay = startOfMonth.day();
 
-  const handlePrevMonth = () =>
-    setCurrentMonth(currentMonth.subtract(1, "month"));
+  const handlePrevMonth = () => {
+    if (canGoToPreviousMonth) {
+      setCurrentMonth(currentMonth.subtract(1, "month"));
+    }
+  };
   const handleNextMonth = () => setCurrentMonth(currentMonth.add(1, "month"));
 
   const handleDateClick = (date) => {
@@ -48,16 +53,19 @@ const CustomCalendar = ({
       <div className="flex justify-between items-center mb-2 px-2">
         <button
           onClick={handlePrevMonth}
-          className="text-gray-500 hover:text-system-primary"
+          disabled={!canGoToPreviousMonth}
+          aria-label="Previous month"
+          className="z-10 text-gray-500 hover:text-system-primary disabled:cursor-not-allowed disabled:opacity-30"
         >
           <MdKeyboardArrowLeft size={24} />
         </button>
-        <h2 className="text-systemText font-semibold">
+        <h2 className="absolute left-1/2 -translate-x-1/2 text-center text-systemText font-semibold whitespace-nowrap">
           {currentMonth.format("MMMM YYYY")}
         </h2>
         <button
           onClick={handleNextMonth}
-          className="text-gray-500 hover:text-system-primary"
+          aria-label="Next month"
+          className="z-10 text-gray-500 hover:text-system-primary"
         >
           <MdChevronRight size={24} />
         </button>

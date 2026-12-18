@@ -44,6 +44,11 @@ const Step4HorseDocuments = ({
     color: "#6b7280",
   };
 
+  const uploadRequirementStyle = {
+    ...descriptionStyle,
+    fontSize: "12px",
+  };
+
   // Safety check for horses array
   const displayHorses = Array.isArray(horses) ? horses : [];
 
@@ -114,6 +119,10 @@ const Step4HorseDocuments = ({
                 placeholder="Upload Coggins Certificate (EIA Test)"
                 error={errors?.[`cogins${idx}`]}
               />
+              <p style={uploadRequirementStyle}>
+                Accepted file types: PDF, JPG, or PNG. Images must be 1 MB or
+                smaller; PDFs must be 25 MB or smaller.
+              </p>
               <p style={descriptionStyle}>
                 Equine Infectious Anemia (EIA) test certificate. Highly
                 recommended for transport.
@@ -135,6 +144,10 @@ const Step4HorseDocuments = ({
                 placeholder="Upload Health Certificate"
                 error={errors?.[`healthCertificate${idx}`]}
               />
+              <p style={uploadRequirementStyle}>
+                Accepted file types: PDF, JPG, or PNG. Images must be 1 MB or
+                smaller; PDFs must be 25 MB or smaller.
+              </p>
               <p style={descriptionStyle}>
                 Official health certificate from a licensed veterinarian.
                 Recommended for all shipments.
@@ -154,6 +167,10 @@ const Step4HorseDocuments = ({
                 placeholder="Upload Other Documents"
                 error={errors?.[`otherDocuments${idx}`]}
               />
+              <p style={uploadRequirementStyle}>
+                Accepted file types: PDF, JPG, or PNG. Images must be 1 MB or
+                smaller; PDFs must be 25 MB or smaller.
+              </p>
               <p style={descriptionStyle}>
                 Registration papers, vaccination records, breed certifications,
                 etc.

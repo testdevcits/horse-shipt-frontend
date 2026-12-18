@@ -47,6 +47,7 @@ const SignupPage = () => {
   const [otp, setOtp] = useState("");
   const [otpLoading, setOtpLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
+  const [signupDraft, setSignupDraft] = useState(null);
 
   const initialValues = {
     name: "",
@@ -57,7 +58,10 @@ const SignupPage = () => {
   };
 
   const validationSchema = Yup.object({
-    name: Yup.string().required("Name is required"),
+    name: Yup.string()
+      .trim()
+      .max(16, "Name must be 16 characters or fewer")
+      .required("Name is required"),
     email: Yup.string()
       .email("Invalid email")
       .required("Email is required")
@@ -154,12 +158,14 @@ const SignupPage = () => {
           setOtpStep({
             email: res.data?.email || values.email,
             role: res.data?.role || values.role,
+            name: values.name,
           });
           localStorage.setItem(
             "pendingSignupOtp",
             JSON.stringify({
               email: res.data?.email || values.email,
               role: res.data?.role || values.role,
+              name: values.name,
             })
           );
           Toast.success(res.message || "OTP sent to your email");
@@ -263,12 +269,17 @@ const SignupPage = () => {
               <button
                 type="button"
                 onClick={() => {
+                  setSignupDraft({
+                    name: otpStep.name || "",
+                    email: otpStep.email || "",
+                    role: otpStep.role || "",
+                  });
                   setOtpStep(null);
                   setOtp("");
                 }}
                 className="flex items-center gap-2 text-xs font-medium text-gray-600 hover:text-[#BF9B53]"
               >
-                <FiArrowLeft size={14} /> Edit signup details
+                <FiArrowLeft size={14} /> Edit sign up details
               </button>
 
               <div>
@@ -336,7 +347,7 @@ const SignupPage = () => {
               </p>
 
               <Formik
-                initialValues={initialValues}
+                initialValues={signupDraft ? { ...initialValues, ...signupDraft } : initialValues}
                 validationSchema={validationSchema}
                 onSubmit={handleSignup}
                 validateOnMount
@@ -356,6 +367,7 @@ const SignupPage = () => {
                       name="name"
                       type="text"
                       placeholder="Enter your name"
+                      maxLength={16}
                       className="w-full border rounded p-2 text-xs mt-1"
                     />
                     <ErrorMessage
@@ -393,7 +405,7 @@ const SignupPage = () => {
                         name="password"
                         type={showPassword.password ? "text" : "password"}
                         placeholder="Enter your password"
-                        className="w-full border rounded p-2 text-xs mt-1 pr-8"
+                        className="w-full border rounded p-2 text-xs mt-1 pr-12"
                       />
                       <button
                         type="button"
@@ -403,7 +415,9 @@ const SignupPage = () => {
                             password: !prev.password,
                           }))
                         }
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+                        aria-label={showPassword.password ? "Hide password" : "Show password"}
+                        title={showPassword.password ? "Hide password" : "Show password"}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center text-gray-500"
                       >
                         {showPassword.password ? (
                           <FiEyeOff size={16} />
@@ -431,7 +445,7 @@ const SignupPage = () => {
                           showPassword.confirmPassword ? "text" : "password"
                         }
                         placeholder="Confirm your password"
-                        className="w-full border rounded p-2 text-xs mt-1 pr-8"
+                        className="w-full border rounded p-2 text-xs mt-1 pr-12"
                       />
                       <button
                         type="button"
@@ -441,7 +455,13 @@ const SignupPage = () => {
                             confirmPassword: !prev.confirmPassword,
                           }))
                         }
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+                        aria-label={
+                          showPassword.confirmPassword ? "Hide password" : "Show password"
+                        }
+                        title={
+                          showPassword.confirmPassword ? "Hide password" : "Show password"
+                        }
+                        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center text-gray-500"
                       >
                         {showPassword.confirmPassword ? (
                           <FiEyeOff size={16} />
