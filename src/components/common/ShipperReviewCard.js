@@ -186,22 +186,10 @@ const ShipperReviewCard = ({ shipper }) => {
             <p className="mt-3 text-[10px] font-bold uppercase tracking-wide text-[#9A7635]">
               Coverage Areas
             </p>
-            <div className="mt-1.5 flex max-h-20 flex-wrap gap-1.5 overflow-y-auto pr-1">
-              {preferredAreas.map((area) => (
-                <span
-                  key={area.id || area._id || area.locationName}
-                  className="inline-flex items-center bg-[#F5EFE2] px-2 py-1 text-[10px] font-semibold text-[#735D32]"
-                >
-                  {area.locationName}
-                  {area.radiusKm ? ` (${area.radiusKm} km)` : ""}
-                </span>
-              ))}
-              {preferredAreas.length > 3 && (
-                <span className="inline-flex items-center bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-600">
-                  +{preferredAreas.length - 3} more
-                </span>
-              )}
-            </div>
+            <span className="mt-1.5 inline-flex max-w-full items-center truncate bg-[#F5EFE2] px-2 py-1 text-[10px] font-semibold text-[#735D32]">
+              {preferredAreas[0].locationName}
+              {preferredAreas[0].radiusKm ? ` (${preferredAreas[0].radiusKm} km)` : ""}
+            </span>
           </>
         )}
       </div>
