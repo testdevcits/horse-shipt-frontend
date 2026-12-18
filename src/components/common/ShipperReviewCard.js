@@ -175,9 +175,9 @@ const ShipperReviewCard = ({ shipper }) => {
         <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#9A7635]">
           Location
         </p>
-        <div className="flex items-center gap-2 text-[12px] font-medium text-[#4B5563]">
+        <div className="flex min-w-0 items-start gap-2 text-[12px] font-medium text-[#4B5563]">
           <IoLocationOutline size={17} className="shrink-0 text-[#9A7635]" />
-          <span className="truncate font-montserrat text-[12px] font-semibold leading-[20px] text-[#4B5563]">
+          <span className="break-words font-montserrat text-[12px] font-semibold leading-[20px] text-[#4B5563]">
             {shipper.region || "Available"}
           </span>
         </div>
@@ -186,8 +186,8 @@ const ShipperReviewCard = ({ shipper }) => {
             <p className="mt-3 text-[10px] font-bold uppercase tracking-wide text-[#9A7635]">
               Coverage Areas
             </p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {preferredAreas.slice(0, 3).map((area) => (
+            <div className="mt-1.5 flex max-h-20 flex-wrap gap-1.5 overflow-y-auto pr-1">
+              {preferredAreas.map((area) => (
                 <span
                   key={area.id || area._id || area.locationName}
                   className="inline-flex items-center bg-[#F5EFE2] px-2 py-1 text-[10px] font-semibold text-[#735D32]"

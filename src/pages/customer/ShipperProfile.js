@@ -56,6 +56,9 @@ const ShipperProfile = () => {
 
   // Pagination
   const reviews = profile.reviews || [];
+  const preferredAreas = Array.isArray(profile.preferredAreas)
+    ? profile.preferredAreas.filter((area) => area?.locationName)
+    : [];
   const indexOfLast = currentPage * reviewsPerPage;
   const indexOfFirst = indexOfLast - reviewsPerPage;
   const currentReviews = reviews.slice(indexOfFirst, indexOfLast);
@@ -103,9 +106,9 @@ const ShipperProfile = () => {
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-gray-600 text-sm justify-center sm:justify-start">
+          <div className="flex items-start gap-1 text-gray-600 text-sm justify-center sm:justify-start">
             <IoLocationOutline />
-            {profile.region || "Unknown"}
+            <span>{profile.region || preferredAreas[0]?.locationName || "Location not provided"}</span>
           </div>
 
           <div className="flex items-center gap-1 text-gray-600 text-sm justify-center sm:justify-start">
@@ -121,6 +124,26 @@ const ShipperProfile = () => {
           </div>
         </div>
       </div>
+
+      {preferredAreas.length > 0 && (
+        <section className="rounded-xl bg-white p-5 shadow">
+          <h3 className="mb-3 text-lg font-semibold">Coverage Areas</h3>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {preferredAreas.map((area) => (
+              <li
+                key={area.id || area._id || area.locationName}
+                className="flex items-start gap-2 rounded-lg bg-[#F8F5EF] px-3 py-2 text-sm text-gray-700"
+              >
+                <IoLocationOutline className="mt-0.5 shrink-0 text-[#9A7635]" />
+                <span>
+                  {area.locationName}
+                  {area.radiusKm ? ` (${area.radiusKm} km)` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4">
