@@ -692,8 +692,8 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
                 }))}
                 altPrefix="horse"
                 fallbackText="No horse image"
-                className="h-[260px] rounded-sm border border-[#BF9B53] bg-white shadow-sm sm:h-[320px] lg:h-[360px]"
-                imageClassName="transition-transform duration-500 group-hover:scale-105"
+                className="h-[260px] rounded-sm border border-[#BF9B53] bg-[#F5EDDC] shadow-sm sm:h-[320px] lg:h-[360px]"
+                imageFit="contain"
                 onSlideChange={(swiper) => setActiveHorseIndex(swiper.realIndex)}
               />
               <div className="absolute bottom-3 left-3 z-20 bg-gradient-to-r from-[#BF9B53] to-[#9d7d42] text-white px-3 py-1.5 rounded-sm text-xs font-bold uppercase shadow-sm">
@@ -908,7 +908,7 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
                           <img
                             src={horse.photo.url}
                             alt={horse.registeredName}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                            className="w-full h-full bg-[#F5EDDC] object-contain"
                             onError={(e) => {
                               e.target.style.display = "none";
                               e.target.nextSibling.style.display = "flex";

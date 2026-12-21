@@ -65,14 +65,16 @@ const CustomerShipmentCard = ({ shipment }) => {
       </button>
 
       <div className="flex flex-col gap-4 min-[1400px]:flex-row">
-        <img
-          src={horse?.photo?.url || "https://via.placeholder.com/150?text=Horse"}
-          alt={horse?.registeredName || "Horse"}
-          className="h-[200px] w-full shrink-0 rounded-[6px] object-cover object-center sm:h-[220px] lg:h-[190px] min-[1400px]:h-[210px] min-[1400px]:w-[240px]"
-          onError={(e) => {
-            e.target.src = "https://via.placeholder.com/150?text=Horse";
-          }}
-        />
+        <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#F5EDDC] sm:w-[280px] lg:w-[250px] min-[1400px]:w-[280px]">
+          <img
+            src={horse?.photo?.url || "https://via.placeholder.com/150?text=Horse"}
+            alt={horse?.registeredName || "Horse"}
+            className="h-full w-full object-cover object-center"
+            onError={(e) => {
+              e.target.src = "https://via.placeholder.com/150?text=Horse";
+            }}
+          />
+        </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <h3 className="pr-8 font-[Montserrat] text-[18px] font-bold leading-[28px] text-[#111827] md:leading-[32px] xl:text-[24px] lg:leading-[35px]">

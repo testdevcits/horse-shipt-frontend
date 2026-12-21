@@ -221,7 +221,7 @@ const Step5Review = ({
                           : ""
                       }
                       alt={`Horse ${idx + 1}`}
-                      className="w-40 h-40 object-cover rounded-lg border-2 border-gray-300"
+                      className="aspect-[4/3] w-40 object-cover rounded-lg border-2 border-gray-300"
                       onError={(e) => {
                         e.target.src = "/placeholder-horse.png";
                       }}

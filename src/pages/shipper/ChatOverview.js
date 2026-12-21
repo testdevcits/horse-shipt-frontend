@@ -20,6 +20,33 @@ const isPdfAttachment = (item) =>
   item?.mimeType === "application/pdf" ||
   /\.pdf($|[?#])/i.test(item?.url || item?.originalName || "");
 
+const ChatUserAvatar = ({ src, name }) => {
+  const [imageFailed, setImageFailed] = useState(!src);
+  useEffect(() => setImageFailed(!src), [src]);
+  const initials = String(name || "Shipper")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  return (
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-system-primary bg-[#F5EDDC] text-sm font-bold text-[#806229]">
+      {!imageFailed && src ? (
+        <img
+          src={src}
+          alt={name || "Shipper"}
+          className="h-full w-full object-cover"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        initials || "S"
+      )}
+    </div>
+  );
+};
+
 const ChatAttachment = ({ item }) =>
   isPdfAttachment(item) ? (
     <a
@@ -589,11 +616,7 @@ const ChatOverview = () => {
               className="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-gray-100"
             >
               <div className="relative h-11 w-11 shrink-0">
-                <img
-                  src={u.avatar}
-                  alt={u.name}
-                  className="h-11 w-11 rounded-full border border-system-primary object-cover"
-                />
+                <ChatUserAvatar src={u.avatar} name={u.name} />
                 <span
                   className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${
                     u.isOnline ? "bg-green-500" : "bg-gray-400"

@@ -93,10 +93,10 @@ const Step2Delivery = ({
     [setDeliveryEndDate, clearError, deliveryStartDate]
   );
 
-  // Same-day delivery is allowed. Delivery cannot be earlier than the
-  // first day of the pickup window.
+  // Delivery can happen on the pickup end date (including same-day pickup).
+  // For a multi-day pickup window, wait until the full pickup window closes.
   const getDeliveryMinDate = () => {
-    return pickupStartDate || null;
+    return pickupEndDate || pickupStartDate || null;
   };
 
   const deliveryMinDate = getDeliveryMinDate();
@@ -179,7 +179,7 @@ const Step2Delivery = ({
         {pickupStartDate && (
           <p className="text-xs text-[#BF9B53] font-medium bg-[#BF9B53]/10 p-2">
             Same-day delivery is available. Delivery cannot start before the
-            first pickup date ({pickupStartDate}).
+            pickup window ends ({pickupEndDate || pickupStartDate}).
           </p>
         )}
 

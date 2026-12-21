@@ -138,11 +138,11 @@ const ShipmentCard = ({ shipment, invitation, isHighlighted = false }) => {
       </div>
 
       {/* Image */}
-       <div className="overflow-hidden rounded-[12px] bg-white relative w-full h-full object-cover">
+       <div className="overflow-hidden rounded-[12px] bg-[#F5EDDC] relative w-full h-full">
         <img
           src={horseImageSrc}
           alt={horse?.registeredName || "Horse"}
-          className="aspect-[1.02/1] w-full object-cover"
+          className="aspect-[4/3] w-full bg-[#F5EDDC] object-contain"
           onError={handleHorseImageError}
         />
       </div>
@@ -151,11 +151,11 @@ const ShipmentCard = ({ shipment, invitation, isHighlighted = false }) => {
   ) : (
 
     /* Normal Card */
-    <div className="overflow-hidden rounded-[16px] border border-gray-200 bg-white">
+    <div className="overflow-hidden rounded-[16px] border border-gray-200 bg-[#F5EDDC]">
       <img
         src={horseImageSrc}
         alt={horse?.registeredName || "Horse"}
-        className="aspect-[1.02/1] w-full object-cover"
+        className="aspect-[4/3] w-full bg-[#F5EDDC] object-contain"
         onError={handleHorseImageError}
       />
     </div>

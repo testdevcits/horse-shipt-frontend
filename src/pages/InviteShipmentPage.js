@@ -495,14 +495,14 @@ const InviteShipmentPage = () => {
                       className="flex gap-4 bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-2xl border border-gray-200 hover:border-[#BF9B53] hover:shadow-md transition-all duration-300 group"
                     >
                       {/* Horse Image */}
-                      <div className="flex-shrink-0 w-20 h-24 rounded-xl overflow-hidden border-2 border-gray-200 group-hover:border-[#BF9B53] transition-colors shadow-sm">
+                      <div className="aspect-[4/3] w-32 flex-shrink-0 rounded-xl overflow-hidden border-2 border-gray-200 group-hover:border-[#BF9B53] transition-colors shadow-sm">
                         <img
                           src={
                             horse.photo?.url ||
                             "https://via.placeholder.com/100"
                           }
                           alt={horse.registeredName}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          className="w-full h-full object-cover"
                           onError={(e) => {
                             e.target.src =
                               "https://via.placeholder.com/100?text=Horse";

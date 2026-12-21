@@ -76,7 +76,10 @@ const Step4HorseDocuments = ({
             </div>
 
             {/* Photo Upload */}
-            <div className="space-y-3">
+            <div
+              id={idx === 0 ? "horse-photo-upload" : undefined}
+              className="space-y-3 scroll-mt-6"
+            >
               <div className="flex items-center gap-2">
                 <Upload className="w-5 h-5 text-[#BF9B53]" />
                 <label style={labelStyle}>
@@ -88,9 +91,7 @@ const Step4HorseDocuments = ({
                 style={descriptionStyle}
                 className="bg-[#BF9B53]/10 p-2 text-xs font-medium text-[#BF9B53]"
               >
-                <strong className="font-bold">Image Requirement:</strong> Upload images up to
-                1024 × 768 px and 5 MB. Larger images are not recommended.
-                Keep the original aspect ratio to avoid distortion.
+                <strong className="font-bold">Image Requirement:</strong> For the best fit across HorseShipt, use a 4:3 image (up to 1024 × 768 px and 5 MB). Larger images are not recommended.
               </p>
               <ImageInput
                 file={horse?.photo}

@@ -262,11 +262,11 @@ const MyShipmentDetails = () => {
           {/* ---------------- TOP CARD ---------------- */}
           <div className="bg-white border border-[#BF9B53] rounded-sm">
             <div className="flex flex-col md:flex-row gap-4 p-4 md:gap-8">
-              <div className="order-1 md:order-2 w-full md:w-[60%]">
+              <div className="order-1 md:order-2 aspect-[4/3] w-full max-w-[560px] self-center overflow-hidden rounded-md bg-[#F5EDDC] md:ml-auto md:w-[48%]">
                 <img
                   src={shipment.horses?.[0]?.photo?.url || "/placeholder.png"}
                   alt="Shipment"
-                  className="w-full h-[220px] sm:h-[280px] md:h-[382px] object-cover rounded-md"
+                  className="h-full w-full object-cover"
                 />
               </div>
               <div className="order-2 md:order-1 w-full md:w-[40%] flex flex-col gap-8">

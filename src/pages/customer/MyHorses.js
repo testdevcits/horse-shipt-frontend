@@ -47,7 +47,7 @@ const FileUploadControl = ({
     <div className="rounded-lg border border-dashed border-gray-300 bg-slate-50/70 p-2 transition hover:border-[#BF9B53]/60 hover:bg-[#BF9B53]/5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {accept?.startsWith("image/") && (
-          <div className="flex h-20 w-full items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-white sm:w-28">
+          <div className="aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-white sm:w-28">
             {previewUrl ? (
               <img
                 src={previewUrl}
@@ -639,7 +639,7 @@ const MyHorses = () => {
                         <img
                           src={horse.photo.url}
                           alt={horse.registeredName || "Horse"}
-                          className="h-16 w-20 rounded-md object-cover border"
+                          className="aspect-[4/3] w-24 rounded-md border object-cover"
                         />
                       )}
                       <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">

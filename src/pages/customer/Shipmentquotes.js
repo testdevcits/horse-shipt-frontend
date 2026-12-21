@@ -68,8 +68,30 @@ const ShipmentQuotes = ({
   };
 
   const handleMessageShipper = (quote) => {
-    const quoteShipperId = quote?.shipper?._id || quote?.shipper;
-    const nextShipmentId = shipmentId || quote?.shipment?._id || shipment?._id;
+    const shipperValue =
+      quote?.shipper?._id ||
+      quote?.shipper ||
+      quote?.shipperId?._id ||
+      quote?.shipperId ||
+      quote?.assignedShipper?._id ||
+      quote?.assignedShipper ||
+      quote?.shipment?.shipper?._id ||
+      quote?.shipment?.shipper ||
+      quote?.shipment?.shipperId ||
+      shipment?.shipper?._id ||
+      shipment?.shipper ||
+      shipment?.assignedShipper?._id ||
+      shipment?.assignedShipper ||
+      shipment?.shipperId;
+    const quoteShipperId =
+      typeof shipperValue === "object"
+        ? shipperValue?._id || shipperValue?.id
+        : shipperValue;
+    const shipmentValue = shipmentId || quote?.shipment?._id || quote?.shipment || shipment?._id;
+    const nextShipmentId =
+      typeof shipmentValue === "object"
+        ? shipmentValue?._id || shipmentValue?.id
+        : shipmentValue;
 
     if (!quoteShipperId || !nextShipmentId) {
       alert("Unable to open chat for this quote");

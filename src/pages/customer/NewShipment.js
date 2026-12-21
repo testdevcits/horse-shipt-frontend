@@ -51,6 +51,10 @@ const getMediaUrl = (media) => {
   return media.url || media.secure_url || media.path || "";
 };
 
+const hasHorsePhoto = (photo) =>
+  (typeof File !== "undefined" && photo instanceof File) ||
+  Boolean(getMediaUrl(photo));
+
 const NewShipment = () => {
   const navigate = useNavigate();
   const {
@@ -384,19 +388,20 @@ const NewShipment = () => {
         stepErrors.deliveryEndDate = "End date cannot be before start date";
       }
 
-      // Same-day delivery is allowed, but delivery cannot start before the
-      // first day of the pickup window.
-      if (pickupStartDate && deliveryStartDate) {
-        if (deliveryStartDate < pickupStartDate) {
+      // Same-day delivery is allowed on the pickup end date, but delivery
+      // cannot start before the pickup window has ended.
+      const earliestDeliveryDate = pickupEndDate || pickupStartDate;
+      if (earliestDeliveryDate && deliveryStartDate) {
+        if (deliveryStartDate < earliestDeliveryDate) {
           stepErrors.deliveryStartDate =
-            "Delivery cannot be before pickup start date";
+            "Delivery cannot be before pickup end date";
         }
       }
 
-      if (pickupStartDate && deliveryEndDate) {
-        if (deliveryEndDate < pickupStartDate) {
+      if (earliestDeliveryDate && deliveryEndDate) {
+        if (deliveryEndDate < earliestDeliveryDate) {
           stepErrors.deliveryEndDate =
-            "Delivery cannot be before pickup start date";
+            "Delivery cannot be before pickup end date";
         }
       }
     } else if (currentStep === 3) {
@@ -426,9 +431,9 @@ const NewShipment = () => {
           stepErrors[`stallType${idx}`] = "Stall type required";
         }
       });
-    } else if (currentStep === 4 && !isMetadataOnlyMode) {
+    } else if ((currentStep === 4 || currentStep === 5) && !isMetadataOnlyMode) {
       horses.slice(0, numberOfHorses).forEach((h, idx) => {
-        if (!h.photo) {
+        if (!hasHorsePhoto(h.photo)) {
           stepErrors[`photo${idx}`] = "Horse photo is required";
         }
       });
@@ -441,7 +446,16 @@ const NewShipment = () => {
     }
 
     setErrors(stepErrors);
-    return Object.keys(stepErrors).length === 0;
+    const valid = Object.keys(stepErrors).length === 0;
+    if (!valid && (currentStep === 4 || currentStep === 5)) {
+      requestAnimationFrame(() => {
+        document.getElementById("horse-photo-upload")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    }
+    return valid;
   };
 
   /* ==========================================
@@ -484,6 +498,31 @@ const NewShipment = () => {
      ========================================== */
   const handleFinish = async (publishNow = false) => {
     if (!validateStep()) return;
+
+    if (!isMetadataOnlyMode) {
+      const missingPhoto = horses
+        .slice(0, numberOfHorses)
+        .some((horse) => !hasHorsePhoto(horse.photo));
+      if (missingPhoto) {
+        setCurrentStep(4);
+        setErrors((prev) => {
+          const next = { ...prev };
+          horses.slice(0, numberOfHorses).forEach((horse, idx) => {
+            if (!hasHorsePhoto(horse.photo)) {
+              next[`photo${idx}`] = "Horse photo is required";
+            }
+          });
+          return next;
+        });
+        requestAnimationFrame(() => {
+          document.getElementById("horse-photo-upload")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        });
+        return;
+      }
+    }
 
     try {
       setIsLoading(true);

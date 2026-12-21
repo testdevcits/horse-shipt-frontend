@@ -158,7 +158,7 @@ const HorseImageStrip = ({ quote }) => {
   const firstHorse = horses[0];
 
   return firstHorse ? (
-      <figure className="relative h-[242px] w-full self-start overflow-hidden rounded-[8px] bg-slate-100 lg:w-[223px]">
+      <figure className="relative aspect-[4/3] w-full self-start overflow-hidden rounded-[8px] bg-[#F5EDDC] lg:w-[223px]">
       <img
         src={firstHorse.url}
         alt={firstHorse.name}

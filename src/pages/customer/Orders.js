@@ -94,11 +94,11 @@ const HorseCard = ({ horse, idx }) => {
     <div className="border border-gray-200 overflow-hidden bg-white shadow-sm mb-3">
       {/* Image — taller and full width */}
       {horse.photo?.url ? (
-        <div className="relative">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EDDC]">
           <img
             src={horse.photo.url}
             alt={horse.registeredName}
-            className="w-full h-48 sm:h-56 object-cover"
+            className="h-full w-full object-cover"
           />
           <span className="absolute top-2 left-2 bg-black/60 text-white text-xs font-bold px-2.5 py-1 rounded-full">
             Horse #{idx + 1}
@@ -671,15 +671,13 @@ const ShipmentRow = ({ s, onView }) => {
       className={`bg-white border border-gray-200 rounded-md overflow-hidden hover:shadow-md transition-all duration-200 w-full ${isCancelled ? "opacity-70" : ""} cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#BF9B53]/50`}
     >
       {/* Desktop View - Horizontal Layout */}
-      <div className="hidden sm:flex items-center gap-3">
+      <div className="hidden sm:flex items-center gap-4 p-3 sm:p-4">
         {/* Image */}
-        <div className="w-28 shrink-0 self-stretch min-h-[106px] flex items-center justify-center bg-[#F5EDDC] text-[#BF9B53]">
+        <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden self-center rounded-md border border-gray-200 bg-[#F5EDDC] text-[#BF9B53]">
           {firstHorseImage ? (
-            <img
-              src={firstHorseImage}
-              alt="horse"
-              className="w-full h-full object-cover"
-            />
+            <div className="absolute inset-0 overflow-hidden bg-[#F5EDDC]">
+              <img src={firstHorseImage} alt="horse" className="h-full w-full object-cover" />
+            </div>
           ) : (
             <FiImage size={24} strokeWidth={1.8} />
           )}
@@ -739,16 +737,14 @@ const ShipmentRow = ({ s, onView }) => {
       </div>
 
       {/* Mobile View - Vertical Layout */}
-      <div className="sm:hidden space-y-2.5">
+      <div className="space-y-3 p-3 sm:hidden">
         {/* Top Row: Image + Code/Status */}
         <div className="flex items-start gap-3">
-          <div className="w-14 h-14 rounded-lg shrink-0 overflow-hidden border border-gray-300">
+          <div className="relative aspect-[4/3] w-20 rounded-lg shrink-0 overflow-hidden border border-gray-300 bg-[#F5EDDC]">
             {firstHorseImage ? (
-              <img
-                src={firstHorseImage}
-                alt="horse"
-                className="w-full h-full object-cover"
-              />
+              <div className="absolute inset-0 overflow-hidden bg-[#F5EDDC]">
+                <img src={firstHorseImage} alt="horse" className="h-full w-full object-cover" />
+              </div>
             ) : (
               <div
                 className={`w-full h-full flex items-center justify-center text-xl ${

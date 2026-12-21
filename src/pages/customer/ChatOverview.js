@@ -145,8 +145,6 @@ const CustomerChatOverview = () => {
   }, [fetchShippers]);
 
   useEffect(() => {
-    if (!shippers.length) return;
-
     const chatFromQuery = shippers.find((shipper) => {
       if (shipmentIdFromQuery && shipperIdFromQuery) {
         return (
@@ -158,7 +156,30 @@ const CustomerChatOverview = () => {
       return shipperIdFromQuery && shipper._id === shipperIdFromQuery;
     });
 
-    if (chatFromQuery) setSelectedShipper(chatFromQuery);
+    if (chatFromQuery) {
+      setSelectedShipper(chatFromQuery);
+      return;
+    }
+
+    // A newly accepted quote may not be present in the chat-list response
+    // yet. The room endpoint validates the accepted quote, so allow direct
+    // navigation from the quote card to open that shipment chat.
+    if (shipmentIdFromQuery && shipperIdFromQuery) {
+      setSelectedShipper((current) => {
+        if (
+          current?.shipmentId === shipmentIdFromQuery &&
+          current?._id === shipperIdFromQuery
+        ) {
+          return current;
+        }
+        return {
+          _id: shipperIdFromQuery,
+          shipmentId: shipmentIdFromQuery,
+          name: "Shipper",
+          chatTitle: "Shipment chat",
+        };
+      });
+    }
   }, [shippers, shipmentIdFromQuery, shipperIdFromQuery]);
 
   /* ===============================
