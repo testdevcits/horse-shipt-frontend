@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { HiSearch, HiArrowLeft } from "react-icons/hi";
 import { FiCheck, FiEdit2, FiFileText, FiImage, FiLock, FiTrash2, FiX } from "react-icons/fi";
 import { FiUserPlus } from "react-icons/fi";
+import { FiUserMinus } from "react-icons/fi";
 import PageLoader from "../../components/common/PageLoader";
 import ClearSearchButton from "../../components/common/ClearSearchButton";
 import { useShipperChat } from "../../contexts/shipperContext/ShipperChatContext";
@@ -114,6 +115,7 @@ const ChatOverview = () => {
 
   const [selectedUser, setSelectedUser] = useState(null);
   const [chatDriver, setChatDriver] = useState(null);
+  const [driverInChat, setDriverInChat] = useState(false);
   const [roomId, setRoomId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [search, setSearch] = useState("");
@@ -195,6 +197,7 @@ const ChatOverview = () => {
     if (!selectedUser) return;
 
     setChatDriver(selectedUser.assignedDriver || null);
+    setDriverInChat(false);
     setMessages([]); // reset messages when new user selected
     let cancelled = false;
     let cleanupSocketJoin = () => {};
@@ -212,6 +215,15 @@ const ChatOverview = () => {
         const nextRoomId = roomRes.data?.roomId || roomRes.data?.room?._id;
         if (!nextRoomId || cancelled) return;
         setChatDriver(roomRes.data?.driver || selectedUser.assignedDriver || null);
+        const roomParticipants = roomRes.data?.room?.participants || [];
+        const assignedDriverId = roomRes.data?.driver?._id || selectedUser.assignedDriver?._id;
+        const roomHasAssignedDriver = roomParticipants.some(
+          (participant) => participant.role === "driver" &&
+            String(participant.userId?._id || participant.userId) === String(assignedDriverId)
+        );
+        setDriverInChat(
+          roomRes.data?.driverInChat ?? roomHasAssignedDriver
+        );
 
         activeRoomIdRef.current = nextRoomId;
         setRoomId(nextRoomId);
@@ -428,17 +440,28 @@ const ChatOverview = () => {
     if (!roomId || addingDriver) return;
     setAddingDriver(true);
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/shipper/chat/rooms/${roomId}/driver`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const response = driverInChat
+        ? await axios.delete(`${API_BASE_URL}/shipper/chat/rooms/${roomId}/driver`, {
+            headers: { Authorization: `Bearer ${token}` },
+          })
+        : await axios.post(
+            `${API_BASE_URL}/shipper/chat/rooms/${roomId}/driver`,
+            {},
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
       if (response.data?.chatMessage) {
         setMessages((current) => mergeMessages(current, [response.data.chatMessage]));
       } else {
         await fetchRoomMessages(roomId, { silent: true });
       }
-      setChatDriver(response.data?.driver || null);
+      setChatDriver(response.data?.driver || chatDriver || null);
+      const responseMessage = String(response.data?.message || "").toLowerCase();
+      const driverWasAddedOrAlreadyPresent =
+        responseMessage.includes("already in this chat") ||
+        responseMessage.includes("added to this chat");
+      setDriverInChat(
+        response.data?.driverInChat ?? driverWasAddedOrAlreadyPresent
+      );
       Toast.success(response.data?.message || "Assigned driver added to chat.");
     } catch (err) {
       Toast.error(err.response?.data?.message || "Failed to add the assigned driver.");
@@ -695,11 +718,6 @@ const ChatOverview = () => {
                 <span className="text-xs text-[#BF9B53]">
                   {selectedUser.shipmentCode}
                 </span>
-                {chatDriver?.name && (
-                  <span className="text-xs font-medium text-slate-600">
-                    {chatDriver.name}
-                  </span>
-                )}
                 <span
                   className={`text-xs ${
                     selectedUser.isOnline ? "text-green-600" : "text-gray-400"
@@ -713,11 +731,21 @@ const ChatOverview = () => {
                   type="button"
                   onClick={addAssignedDriverToChat}
                   disabled={addingDriver || !roomId}
-                  className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-md border border-[#BF9B53] px-3 py-2 text-sm font-semibold text-[#806229] transition hover:bg-[#F8F3E8] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-md border border-[#BF9B53] bg-white px-3 py-2 text-sm font-semibold text-slate-900 transition hover:bg-[#F8F3E8] disabled:cursor-not-allowed disabled:opacity-60"
                   title="Add the assigned driver from this chat"
                 >
-                  <FiUserPlus size={16} />
-                  <span className="hidden sm:inline">{addingDriver ? "Adding..." : "Add driver from this chat"}</span>
+                  {driverInChat ? <FiUserMinus size={16} /> : <FiUserPlus size={16} />}
+                  <span className="hidden sm:inline">
+                    {addingDriver ? (
+                      driverInChat ? "Removing..." : "Adding..."
+                    ) : (
+                      <>
+                        {driverInChat ? "Remove " : "Add "}
+                        <span className="text-[#BF9B53]">{chatDriver?.name || "driver"}</span>
+                        {" from this chat"}
+                      </>
+                    )}
+                  </span>
                 </button>
               )}
             </div>

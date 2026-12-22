@@ -261,9 +261,9 @@ const VehiclePage = () => {
           {vehicles.map((vehicle, index) => (
             <article
               key={vehicle._id}
-              className="w-full max-w-[360px] overflow-hidden rounded-[8px] border border-[#eee8dd] bg-white shadow-sm transition hover:shadow-md"
+              className="relative z-0 w-full max-w-[360px] overflow-visible rounded-[8px] border border-[#eee8dd] bg-white shadow-sm transition hover:z-20 hover:shadow-md"
             >
-              <div className="relative w-full overflow-hidden bg-[#e9e3d7]">
+              <div className="relative w-full overflow-hidden rounded-t-[8px] bg-[#e9e3d7]">
                 {vehicle.images?.length ? (
                   <ImageSwiper
                     images={vehicle.images.map((image) => ({
@@ -364,7 +364,11 @@ const VehiclePage = () => {
                       type="button"
                       onClick={() => handleAssignDriver(vehicle._id)}
                       disabled={activeDrivers.length === 0 || !(selectedDriver[vehicle._id] ?? vehicle.driver?._id) || loading}
-                      className="h-[40px] shrink-0 rounded-[5px] bg-[#e5e7eb] px-4 text-[12px] font-semibold text-[#394150] transition hover:bg-[#d9dce1] disabled:cursor-not-allowed disabled:opacity-60"
+                      className={`h-[40px] shrink-0 rounded-[5px] px-4 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                        activeDrivers.length > 0 && (selectedDriver[vehicle._id] ?? vehicle.driver?._id) && !loading
+                          ? "bg-[#BF9B53] text-white hover:bg-[#a9853f]"
+                          : "bg-[#e5e7eb] text-[#394150] hover:bg-[#d9dce1]"
+                      }`}
                       title="Save selected driver"
                     >
                       Save Driver
