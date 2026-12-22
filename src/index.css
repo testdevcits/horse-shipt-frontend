@@ -266,3 +266,10 @@ select::-webkit-scrollbar-track {
   .page-title { font-size: 24px; line-height: 32px; }
   .page-subtitle { font-size: 13px; line-height: 20px; }
 }
+ .help-article-content p { margin: 0 0 1rem; }
+ .help-article-content ul, .help-article-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+ .help-article-content ul { list-style: disc; }
+ .help-article-content ol { list-style: decimal; }
+ .help-article-content h2, .help-article-content h3 { margin: 1.5rem 0 .75rem; font-weight: 700; line-height: 1.35; }
+ .help-article-content img { max-width: 100%; height: auto; margin: 1rem auto; border-radius: .5rem; }
+ .help-article-content a { color: #735720; text-decoration: underline; }
