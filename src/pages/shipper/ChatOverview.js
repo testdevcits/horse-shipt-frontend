@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from "react"
 import { useSearchParams } from "react-router-dom";
 import { HiSearch, HiArrowLeft } from "react-icons/hi";
 import { FiCheck, FiEdit2, FiFileText, FiImage, FiLock, FiTrash2, FiX } from "react-icons/fi";
+import { FiUserPlus } from "react-icons/fi";
 import PageLoader from "../../components/common/PageLoader";
 import ClearSearchButton from "../../components/common/ClearSearchButton";
 import { useShipperChat } from "../../contexts/shipperContext/ShipperChatContext";
@@ -112,6 +113,7 @@ const ChatOverview = () => {
   const shipmentIdFromQuery = searchParams.get("shipmentId");
 
   const [selectedUser, setSelectedUser] = useState(null);
+  const [chatDriver, setChatDriver] = useState(null);
   const [roomId, setRoomId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [search, setSearch] = useState("");
@@ -125,6 +127,7 @@ const ChatOverview = () => {
   const [editMessageText, setEditMessageText] = useState("");
   const [messageToDelete, setMessageToDelete] = useState(null);
   const [deletingMessage, setDeletingMessage] = useState(false);
+  const [addingDriver, setAddingDriver] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   const chatEndRef = useRef(null);
@@ -191,6 +194,7 @@ const ChatOverview = () => {
   useEffect(() => {
     if (!selectedUser) return;
 
+    setChatDriver(selectedUser.assignedDriver || null);
     setMessages([]); // reset messages when new user selected
     let cancelled = false;
     let cleanupSocketJoin = () => {};
@@ -207,6 +211,7 @@ const ChatOverview = () => {
 
         const nextRoomId = roomRes.data?.roomId || roomRes.data?.room?._id;
         if (!nextRoomId || cancelled) return;
+        setChatDriver(roomRes.data?.driver || selectedUser.assignedDriver || null);
 
         activeRoomIdRef.current = nextRoomId;
         setRoomId(nextRoomId);
@@ -417,6 +422,29 @@ const ChatOverview = () => {
   const clearSelectedImage = () => {
     if (selectedImage?.preview) URL.revokeObjectURL(selectedImage.preview);
     setSelectedImage(null);
+  };
+
+  const addAssignedDriverToChat = async () => {
+    if (!roomId || addingDriver) return;
+    setAddingDriver(true);
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/shipper/chat/rooms/${roomId}/driver`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (response.data?.chatMessage) {
+        setMessages((current) => mergeMessages(current, [response.data.chatMessage]));
+      } else {
+        await fetchRoomMessages(roomId, { silent: true });
+      }
+      setChatDriver(response.data?.driver || null);
+      Toast.success(response.data?.message || "Assigned driver added to chat.");
+    } catch (err) {
+      Toast.error(err.response?.data?.message || "Failed to add the assigned driver.");
+    } finally {
+      setAddingDriver(false);
+    }
   };
 
   const canEditMessage = (msg) => {
@@ -667,6 +695,11 @@ const ChatOverview = () => {
                 <span className="text-xs text-[#BF9B53]">
                   {selectedUser.shipmentCode}
                 </span>
+                {chatDriver?.name && (
+                  <span className="text-xs font-medium text-slate-600">
+                    {chatDriver.name}
+                  </span>
+                )}
                 <span
                   className={`text-xs ${
                     selectedUser.isOnline ? "text-green-600" : "text-gray-400"
@@ -675,6 +708,18 @@ const ChatOverview = () => {
                   {selectedUser.isOnline ? "Online" : "Offline"}
                 </span>
               </div>
+              {!chatDriver?.isSelfDriver && (
+                <button
+                  type="button"
+                  onClick={addAssignedDriverToChat}
+                  disabled={addingDriver || !roomId}
+                  className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-md border border-[#BF9B53] px-3 py-2 text-sm font-semibold text-[#806229] transition hover:bg-[#F8F3E8] disabled:cursor-not-allowed disabled:opacity-60"
+                  title="Add the assigned driver from this chat"
+                >
+                  <FiUserPlus size={16} />
+                  <span className="hidden sm:inline">{addingDriver ? "Adding..." : "Add driver from this chat"}</span>
+                </button>
+              )}
             </div>
 
             <div className="chat-scrollbar min-h-0 min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto overscroll-contain p-4">

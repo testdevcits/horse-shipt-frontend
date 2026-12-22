@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
 import { RiImageAddLine } from "react-icons/ri";
@@ -17,11 +18,18 @@ const ImageSwiper = ({
   bottomContent,
   imageClassName = "",
   imageFit = "cover",
+  fillBackground = false,
+  dynamicAspectRatio = false,
 
   onSlideChange   
 }) => {
+  const [aspectRatio, setAspectRatio] = useState(null);
+
   return (
-    <div className={`relative overflow-hidden bg-slate-100 ${className}`}>
+    <div
+      className={`relative overflow-hidden bg-slate-100 ${className}`}
+      style={dynamicAspectRatio ? { aspectRatio: aspectRatio || "4 / 3" } : undefined}
+    >
       {images?.length ? (
         <Swiper
           modules={[Navigation, Pagination]}
@@ -35,17 +43,35 @@ const ImageSwiper = ({
             <SwiperSlide key={index}>
               <div className="relative h-full w-full group">
                 {image?.url ? (
-                  <img
-                    src={image.url}
-                    alt={image?.alt || `${altPrefix}-${index + 1}`}
-                    loading="lazy"
-                    decoding="async"
-                    className={`h-full w-full ${imageClassName}`}
-                    style={{
-                      objectFit: imageFit,
-                      objectPosition: "center",
-                    }}
-                  />
+                  <>
+                    {fillBackground && (
+                      <img
+                        src={image.url}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full scale-150 object-cover opacity-45 blur-2xl"
+                      />
+                    )}
+                    <img
+                      src={image.url}
+                      alt={image?.alt || `${altPrefix}-${index + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className={`relative z-10 h-full w-full ${imageClassName}`}
+                      onLoad={(event) => {
+                        if (dynamicAspectRatio && index === 0) {
+                          const { naturalWidth, naturalHeight } = event.currentTarget;
+                          if (naturalWidth && naturalHeight) {
+                            setAspectRatio(`${naturalWidth} / ${naturalHeight}`);
+                          }
+                        }
+                      }}
+                      style={{
+                        objectFit: imageFit,
+                        objectPosition: "center",
+                      }}
+                    />
+                  </>
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center text-slate-400">
                     <RiImageAddLine className="text-3xl" />

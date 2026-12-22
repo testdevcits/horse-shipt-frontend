@@ -934,7 +934,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
           <div className="border-b border-[#eee7d9] p-4">
             <p className="text-sm font-black text-slate-900">Driver Chat</p>
             <p className="mt-1 text-xs text-slate-500">
-              Message the shipper for assigned trips.
+              Message the customer and shipper about assigned trips.
             </p>
           </div>
           <div className="max-h-[520px] overflow-y-auto">

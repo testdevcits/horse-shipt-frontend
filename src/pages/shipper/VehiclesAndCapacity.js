@@ -1,11 +1,6 @@
 import CustomDropdown from "../../components/common/CustomDropdown";
 import React, { useState, useEffect } from "react";
-import {
-  FiCheckCircle,
-  FiPlus,
-  FiUserCheck,
-  FiX,
-} from "react-icons/fi";
+import { FiPlus, FiX } from "react-icons/fi";
 import { MdEditSquare } from "react-icons/md";
 import { FaTrashCan } from "react-icons/fa6";
 import { RiImageAddLine } from "react-icons/ri";
@@ -40,10 +35,17 @@ const VehiclePage = () => {
 
   // --------- State ---------
   const [showModal, setShowModal] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [confirmData, setConfirmData] = useState({ show: false, id: null });
   const [fetched, setFetched] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState({});
+  const getVehicleDisplayImageUrl = (url = "") =>
+    url.replace(/\/(c_pad[^/]*\/)/, (transformSegment) =>
+      transformSegment
+        .replace("c_pad", "c_limit")
+        .replace(/,b_rgb:[^,/]+/, "")
+    );
   const activeDrivers = [
     ...drivers.filter((driver) => driver.isActive),
     ...(selfDriverEnabled ? [{ ...user, _id: user?._id || user?.id || "self-driver", name: `${user?.name || "Me"} (Me)` }] : []),
@@ -59,7 +61,8 @@ const VehiclePage = () => {
 
   // --------- Assign Driver ---------
   const handleAssignDriver = async (vehicleId) => {
-    const driverId = selectedDriver[vehicleId];
+    const vehicle = vehicles.find((item) => item._id === vehicleId);
+    const driverId = selectedDriver[vehicleId] ?? vehicle?.driver?._id;
 
     if (!driverId) {
       alert("Please select a driver");
@@ -80,12 +83,17 @@ const VehiclePage = () => {
   // --------- Modal handlers ---------
   const openModal = (vehicle = null) => {
     setEditingVehicle(vehicle);
+    setDrawerVisible(false);
     setShowModal(true);
+    window.requestAnimationFrame(() => setDrawerVisible(true));
   };
 
   const closeModal = () => {
-    setShowModal(false);
-    setEditingVehicle(null);
+    setDrawerVisible(false);
+    window.setTimeout(() => {
+      setShowModal(false);
+      setEditingVehicle(null);
+    }, 220);
   };
 
   // --------- Delete handlers ---------
@@ -208,19 +216,19 @@ const VehiclePage = () => {
       />
 
       {/* Header */}
-      <div className="mb-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="mb-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="page-title">
             My Registered Vehicles
           </h1>
-          <p className="mt-3 font-montserrat text-[14px] font-medium leading-[24px] tracking-[0%] text-[#4B5563]">
+          <p className="mt-1 font-montserrat text-[12px] font-medium leading-[18px] text-[#718096]">
             {vehicles.length} vehicle{vehicles.length === 1 ? "" : "s"} added
             to your carrier profile
           </p>
         </div>
         <button
           onClick={() => openModal()}
-          className="flex h-[40px] w-full items-center justify-center gap-2 rounded-[5px] bg-[#BF9B53] px-4 font-montserrat text-[12px] font-bold uppercase leading-[20px] tracking-[0%] text-white transition hover:bg-opacity-90 sm:w-[172px]"
+          className="flex h-[38px] w-full items-center justify-center gap-2 rounded-[5px] bg-[#BF9B53] px-4 font-montserrat text-[12px] font-bold leading-[20px] text-[#211b10] transition hover:bg-opacity-90 sm:w-[132px]"
         >
           <FiPlus size={16} />
           <span>Add Vehicle</span>
@@ -243,196 +251,163 @@ const VehiclePage = () => {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 w-full">
+        <div
+          className={`grid w-full grid-cols-1 justify-items-start gap-4 md:grid-cols-2 xl:gap-7 ${
+            vehicles.length === 2
+              ? "max-w-[900px] xl:grid-cols-2"
+              : "xl:grid-cols-3"
+          }`}
+        >
           {vehicles.map((vehicle, index) => (
-            <div
+            <article
               key={vehicle._id}
-              className="w-full bg-white px-3 py-2 shadow-sm transition hover:shadow-md sm:px-3 lg:py-2"
+              className="w-full max-w-[360px] overflow-hidden rounded-[8px] border border-[#eee8dd] bg-white shadow-sm transition hover:shadow-md"
             >
-              <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
-                <div className="aspect-[1.12/1] w-full overflow-hidden rounded-[5px] bg-slate-100 sm:aspect-[1.45/1] lg:h-[270px] lg:w-full lg:aspect-auto xl:h-[305px]">
+              <div className="relative w-full overflow-hidden bg-[#e9e3d7]">
+                {vehicle.images?.length ? (
+                  <ImageSwiper
+                    images={vehicle.images.map((image) => ({
+                      ...image,
+                      url: getVehicleDisplayImageUrl(image.url),
+                    }))}
+                    altPrefix="vehicle"
+                    fallbackText="No image"
+                    className="w-full"
+                    imageFit="contain"
+                    imageClassName="object-contain"
+                    dynamicAspectRatio
+                  />
+                ) : (
+                  <div className="flex aspect-[4/3] w-full flex-col items-center justify-center text-[#9b8050]">
+                    <RiImageAddLine className="text-2xl" />
+                    <span className="mt-2 text-[12px]">Vehicle {index + 1} photo</span>
+                  </div>
+                )}
+                <span
+                  className={`absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide shadow-sm ${getVerificationStyle(vehicle.verificationStatus)}`}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                  {vehicle.verificationStatus || "PENDING"}
+                </span>
+              </div>
 
-                  {vehicle.images?.length ? (
-                    <ImageSwiper
-                      images={vehicle.images}
-                      altPrefix="vehicle"
-                      fallbackText="No image"
-                      className="aspect-[1.12/1] w-full rounded-[5px] sm:aspect-[1.45/1] lg:h-[270px] lg:aspect-auto xl:h-[305px]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center text-slate-400">
-                      <RiImageAddLine className="text-3xl" />
-                      <span className="mt-1 text-xs">No image</span>
-                    </div>
-                  )}
+              <div className="p-3.5 sm:p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="truncate font-montserrat text-[17px] font-bold leading-6 text-[#111827]">
+                      {vehicle.vehicleNumber || "Vehicle number N/A"}
+                    </h2>
+                    <p className="mt-0.5 font-montserrat text-[12px] leading-[18px] text-[#718096]">
+                      {vehicle.vehicleType || "N/A"} | {vehicle.transportType || "N/A"}
+                    </p>
+                    {vehicle.driver?.name && (
+                      <p className="mt-1 text-[12px] font-semibold text-emerald-700">
+                        Assigned driver: {vehicle.driver.name}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      onClick={() => openModal(vehicle)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#eee4d2] text-[#b1883c] transition hover:bg-[#fbf7ef]"
+                      title="Edit vehicle"
+                    >
+                      <MdEditSquare size={15} />
+                    </button>
+                    <button
+                      onClick={() => setConfirmData({ show: true, id: vehicle._id })}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-red-100 text-red-500 transition hover:bg-red-50"
+                      title="Delete vehicle"
+                    >
+                      <FaTrashCan size={13} />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="min-w-0 py-0.5 lg:pr-1">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <p className="font-montserrat text-[12px] font-semibold leading-[20px] tracking-[0%] text-[#4B5563]">
-                        Vehicle {index + 1}
-                      </p>
-                      <h2 className="mt-1 font-montserrat text-[16px] leading-[28px] sm:text-[18px] sm:leading-[30px] lg:text-[20px] lg:leading-[35px] font-semibold uppercase tracking-[0%] text-[#4B5563]">
-                        {vehicle.vehicleNumber || "Vehicle number N/A"}
-                      </h2>
-                      <p className="font-montserrat text-[11px] leading-[18px] sm:text-[12px] sm:leading-[20px] font-medium tracking-[0%] text-[#735D32]">
-                        {vehicle.vehicleType || "N/A"} |{" "}
-                        {vehicle.transportType || "N/A"}
-                      </p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {[
+                    ["VIN", vehicle.vinNumber || "N/A"],
+                    ["Stalls", vehicle.numberOfStalls || "N/A"],
+                    ["Stall Type", vehicle.trailerType || "N/A"],
+                    ["Size", vehicle.stallSize || "N/A"],
+                  ].map(([label, value]) => (
+                    <div key={label} className="min-w-0 rounded-[5px] bg-[#f7f4ee] px-2.5 py-2">
+                      <span className="block text-[11px] leading-4 text-[#8791a0]">{label}</span>
+                      <span className="mt-0.5 block truncate text-[12px] font-bold leading-[18px] text-[#273244]">{value}</span>
                     </div>
+                  ))}
+                </div>
 
-                    <span
-                      className={`inline-flex h-[34px] w-fit items-center gap-1 rounded-[4px] border border-[#BF9B53] px-3 font-montserrat text-[10px] leading-none sm:text-[12px] sm:leading-[20px] font-semibold uppercase tracking-[0%] ${getVerificationStyle(
-                        vehicle.verificationStatus
-                      )}`}
+                <p className="mt-2.5 line-clamp-2 min-h-[36px] text-[12px] leading-[18px] text-[#788397]">
+                  {vehicle.notes || "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}
+                </p>
+
+                <div className="mt-2 border-t border-[#f0ede7] pt-2.5">
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#687386]">
+                    Assign Driver
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <CustomDropdown
+                      value={selectedDriver[vehicle._id] ?? vehicle.driver?._id ?? ""}
+                      onChange={(e) => setSelectedDriver((prev) => ({ ...prev, [vehicle._id]: e.target.value }))}
+                      className="h-[40px] min-w-0 flex-1 rounded-[5px] border border-[#e6e1d8] bg-white px-3 text-[12px] text-[#536071] outline-none focus:border-[#BF9B53]"
+                      disabled={activeDrivers.length === 0}
                     >
-                      <FiCheckCircle size={12} />
-                      <span className="font-montserrat text-[10px] leading-[18px] sm:text-[12px] sm:leading-[20px] font-semibold uppercase tracking-[0%] text-[#BF9B53]">
-                        {vehicle.verificationStatus || "PENDING"}
-                      </span>
-                    </span>
+                      <option value="">
+                        {activeDrivers.length === 0 ? "Driver not available" : "Select Driver"}
+                      </option>
+                      {activeDrivers.map((driver) => (
+                        <option key={driver._id} value={driver._id}>{driver.name}</option>
+                      ))}
+                    </CustomDropdown>
+                    <button
+                      type="button"
+                      onClick={() => handleAssignDriver(vehicle._id)}
+                      disabled={activeDrivers.length === 0 || !(selectedDriver[vehicle._id] ?? vehicle.driver?._id) || loading}
+                      className="h-[40px] shrink-0 rounded-[5px] bg-[#e5e7eb] px-4 text-[12px] font-semibold text-[#394150] transition hover:bg-[#d9dce1] disabled:cursor-not-allowed disabled:opacity-60"
+                      title="Save selected driver"
+                    >
+                      Save Driver
+                    </button>
                   </div>
-
-                  <div className="mt-5 grid w-full max-w-[460px] grid-cols-2 gap-y-3 overflow-hidden text-[11px] sm:inline-grid sm:w-fit sm:grid-cols-4 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-gray-200 [&>*:nth-child(2)]:border-r-0 sm:[&>*:nth-child(2)]:border-r sm:[&>*:last-child]:border-r-0">
-                    <p className="min-w-0 pr-4 sm:w-[120px] sm:pr-5">
-                      <span className="block font-montserrat text-[10px] leading-[18px] sm:text-[10px] sm:leading-[20px] font-medium tracking-[0%] text-[#4B5563]">VIN:</span>
-                      <span className="block truncate font-montserrat text-[11px] leading-[18px] sm:text-[12px] sm:leading-[20px] font-semibold tracking-[0%] text-[#4B5563]">
-                        {vehicle.vinNumber || "N/A"}
-                      </span>
-                    </p>
-                    <p className="min-w-0 px-4 sm:w-[80px] sm:px-5">
-                      <span className="block font-montserrat text-[10px] leading-[18px] sm:text-[10px] sm:leading-[20px] font-medium tracking-[0%] text-[#4B5563]">Stalls:</span>
-                      <span className="block truncate font-montserrat text-[11px] leading-[18px] sm:text-[12px] sm:leading-[20px] font-semibold tracking-[0%] text-[#4B5563]">
-                        {vehicle.numberOfStalls || "N/A"}
-                      </span>
-                    </p>
-                    <p className="min-w-0 pr-4 sm:w-[110px] sm:px-5">
-                      <span className="block font-montserrat text-[10px] leading-[18px] sm:text-[10px] sm:leading-[20px] font-medium tracking-[0%] text-[#4B5563]">Stall Type:</span>
-                      <span className="block truncate font-montserrat text-[11px] leading-[18px] sm:text-[12px] sm:leading-[20px] font-semibold tracking-[0%] text-[#4B5563]">
-                        {vehicle.trailerType || "N/A"}
-                      </span>
-                    </p>
-                    <p className="min-w-0 px-4 sm:w-[110px] sm:px-5">
-                      <span className="block font-montserrat text-[10px] leading-[18px] sm:text-[10px] sm:leading-[20px] font-medium tracking-[0%] text-[#4B5563]">Size:</span>
-                      <span className="block truncate font-montserrat text-[11px] leading-[18px] sm:text-[12px] sm:leading-[20px] font-semibold tracking-[0%] text-[#4B5563]">
-                        {vehicle.stallSize || "N/A"}
-                      </span>
-                    </p>
-                  </div>
-
-                  {vehicle.driver && (
-                    <p className="mt-4 font-montserrat text-[11px] leading-[18px] sm:text-[12px] sm:leading-[20px] font-semibold tracking-[0%] text-[#047857]">
-                      Assigned Driver: {vehicle.driver.name}
-                    </p>
+                  {activeDrivers.length === 0 && (
+                    <p className="mt-1.5 text-[12px] font-medium text-red-500">Driver not available. Please add new driver.</p>
                   )}
-
-                  <p className="mt-4 max-w-full break-words border-l-4 border-[#BF9B53] bg-[#F3F4F6] px-3 py-3 font-montserrat text-[12px] leading-[20px] sm:text-[13px] sm:leading-[22px] lg:text-[14px] lg:leading-[24px] font-medium tracking-[0%] text-[#4B5563]">
-                    {vehicle.notes ||
-                      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}
-                  </p>
-
-                  <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                    <div className="w-full lg:max-w-[560px]">
-                      <label className="mb-2 block font-montserrat text-[11px] font-semibold uppercase tracking-wide text-[#4B5563]">
-                        Assign Driver
-                      </label>
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        <CustomDropdown
-                          value={selectedDriver[vehicle._id] || ""}
-                          onChange={(e) =>
-                            setSelectedDriver((prev) => ({
-                              ...prev,
-                              [vehicle._id]: e.target.value,
-                            }))
-                          }
-                          className="h-[42px] w-full rounded-[5px] border border-gray-200 bg-white px-3 font-montserrat text-[12px] leading-[20px] sm:text-[14px] sm:leading-[24px] font-normal tracking-[0%] text-[#4B5563] outline-none"
-                          disabled={activeDrivers.length === 0}
-                        >
-                          <option
-                            value=""
-                            className="font-montserrat text-[14px] font-normal leading-[24px] tracking-[0%] text-[#4B5563]"
-                          >
-                            {activeDrivers.length === 0
-                              ? "Driver not available"
-                              : "Select Driver"}
-                          </option>
-
-                          {activeDrivers.map((driver) => (
-                            <option
-                              key={driver._id}
-                              value={driver._id}
-                              className="font-montserrat text-[14px] font-normal leading-[24px] tracking-[0%] text-[#4B5563]"
-                            >
-                              {driver.name}
-                            </option>
-                          ))}
-                        </CustomDropdown>
-
-                        <button
-                          type="button"
-                          onClick={() => handleAssignDriver(vehicle._id)}
-                          disabled={
-                            activeDrivers.length === 0 ||
-                            !selectedDriver[vehicle._id] ||
-                            loading
-                          }
-                          className="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-[5px] bg-[#BF9B53] px-4 font-montserrat text-[12px] font-bold text-white transition hover:bg-[#A88A47] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 sm:w-auto sm:min-w-[140px]"
-                          title="Save selected driver"
-                        >
-                          <FiUserCheck size={17} />
-                          Save Driver
-                        </button>
-                      </div>
-
-                      {activeDrivers.length === 0 && (
-                        <p className="mt-2 text-xs font-medium text-red-500">
-                          Driver not available. Please add new driver.
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex w-full items-center justify-end gap-4 lg:w-auto">
-                      <button
-                        onClick={() => openModal(vehicle)}
-                        className="flex h-10 w-10 items-center justify-center text-[#CE9F2D] transition hover:text-[#bd9027] sm:h-auto sm:w-auto"
-                        title="Edit vehicle"
-                      >
-                        <MdEditSquare size={20} />
-                      </button>
-
-                      <button
-                        onClick={() =>
-                          setConfirmData({ show: true, id: vehicle._id })
-                        }
-                        className="flex h-10 w-10 items-center justify-center text-red-500 transition hover:text-red-600 sm:h-auto sm:w-auto"
-                        title="Delete vehicle"
-                      >
-                        <FaTrashCan size={20} />
-                      </button>
-                    </div>
-                  </div>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
 
       {/* Form Modal */}
       {showModal && (
-        <div className="absolute inset-0 z-30 bg-white border border-slate-200 shadow-xl overflow-y-auto p-4 sm:p-6 md:p-8 vehicle-scroll">
-          <button
-            onClick={closeModal}
-            className="absolute top-4 right-4 z-10 bg-white border border-gray-200 p-2 text-gray-600 hover:text-[#BF9B53] transition"
-          >
-            <FiX size={28} />
-          </button>
+        <div
+          className={`fixed inset-0 z-[80] bg-slate-900/35 transition-opacity duration-200 ${drawerVisible ? "opacity-100" : "opacity-0"}`}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeModal();
+          }}
+        >
+          <div className={`absolute inset-y-0 right-0 flex w-full max-w-[1000px] flex-col overflow-y-auto border-l border-slate-200 bg-white shadow-2xl transition-transform duration-200 ease-out vehicle-scroll ${drawerVisible ? "translate-x-0" : "translate-x-full"}`}>
+          <div className="sticky top-0 z-20 border-b border-slate-200 bg-white px-5 py-3 sm:px-8">
+            <div className="mx-auto flex w-full max-w-[1152px] items-center justify-between">
+              <div>
+                <h2 className="text-[22px] font-semibold text-[#263648] sm:text-[24px]">
+                  {editingVehicle ? "Edit Vehicle" : "Add a New Vehicle"}
+                </h2>
+                <p className="mt-1 text-[13px] text-slate-500">Enter the vehicle details and upload clear photos.</p>
+              </div>
+              <button
+                onClick={closeModal}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-[#BF9B53] hover:text-[#BF9B53]"
+                aria-label="Close vehicle form"
+              >
+                <FiX size={23} />
+              </button>
+            </div>
+          </div>
 
-          <div className="w-full max-w-6xl mx-auto pb-8">
-            <h2 className="font-semibold text-[22px] sm:text-[24px] text-[#333333] mb-6 text-center sm:text-left">
-              {editingVehicle ? "Edit Vehicle" : "Add a New Vehicle"}
-            </h2>
+          <div className="mx-auto w-full max-w-[1152px] px-5 pb-28 pt-4 sm:px-8 sm:pt-5">
 
             <Formik
               initialValues={getInitialValues(editingVehicle)}
@@ -450,25 +425,25 @@ const VehiclePage = () => {
                 isSubmitting,
               }) => (
                 <Form
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6"
+                  className="grid grid-cols-1 gap-x-6 gap-y-3 pb-1 sm:grid-cols-2"
                   noValidate
                 >
                   {/* Transport Type */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Transport Type
                     </label>
                     <Field
                       type="text"
                       name="transportType"
                       readOnly
-                      className="w-full border border-gray-300 rounded-sm px-2.5 py-1.5 bg-gray-100 cursor-not-allowed"
+                      className="h-[40px] w-full cursor-not-allowed rounded-md border border-slate-300 bg-[#f1f2f4] px-3 text-[15px] text-[#253348]"
                     />
                   </div>
 
                   {/* Vehicle Type */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Vehicle Type
                     </label>
                     <Field
@@ -477,8 +452,9 @@ const VehiclePage = () => {
                       className={`w-full rounded-sm px-2.5 py-1.5 ${(touched.vehicleType || submitCount > 0) &&
                         errors.vehicleType
                         ? "border border-red-400"
-                        : "border border-gray-300"
+                        : "border border-slate-300"
                         }`}
+                      style={{ height: 40, borderRadius: 6, padding: "0 12px", fontSize: 15, color: "#253348" }}
                     >
                       <option value="">Select Vehicle Type</option>
                       <option value="Truck">Truck</option>
@@ -494,7 +470,7 @@ const VehiclePage = () => {
 
                   {/* Vehicle Number */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Vehicle Number
                     </label>
                     <Field
@@ -504,8 +480,9 @@ const VehiclePage = () => {
                       className={`w-full rounded-sm px-2.5 py-1.5 uppercase ${(touched.vehicleNumber || submitCount > 0) &&
                         errors.vehicleNumber
                         ? "border border-red-400"
-                        : "border border-gray-300"
+                        : "border border-slate-300"
                         }`}
+                      style={{ height: 40, borderRadius: 6, padding: "0 12px", fontSize: 15, color: "#253348" }}
                       onChange={(e) =>
                         setFieldValue(
                           "vehicleNumber",
@@ -522,7 +499,7 @@ const VehiclePage = () => {
 
                   {/* VIN Number (Optional Field) */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       VIN Number (Optional)
                     </label>
 
@@ -533,8 +510,9 @@ const VehiclePage = () => {
                       className={`w-full rounded-sm px-2.5 py-1.5 uppercase ${(touched.vinNumber || submitCount > 0) &&
                         errors.vinNumber
                         ? "border border-red-400"
-                        : "border border-gray-300"
+                        : "border border-slate-300"
                         }`}
+                      style={{ height: 40, borderRadius: 6, padding: "0 12px", fontSize: 15, color: "#253348" }}
                       onChange={(e) =>
                         setFieldValue("vinNumber", e.target.value.toUpperCase())
                       }
@@ -549,7 +527,7 @@ const VehiclePage = () => {
 
                   {/* Number of Stalls */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Number of Stalls
                     </label>
                     <Field
@@ -563,8 +541,9 @@ const VehiclePage = () => {
                       className={`w-full rounded-sm px-2.5 py-1.5 ${(touched.numberOfStalls || submitCount > 0) &&
                         errors.numberOfStalls
                         ? "border border-red-400"
-                        : "border border-gray-300"
+                        : "border border-slate-300"
                         }`}
+                      style={{ height: 40, borderRadius: 6, padding: "0 12px", fontSize: 15, color: "#253348" }}
                     />
                     <ErrorMessage
                       name="numberOfStalls"
@@ -575,7 +554,7 @@ const VehiclePage = () => {
 
                   {/* Trailer Type */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Stall Type
                     </label>
                     <Field
@@ -584,8 +563,9 @@ const VehiclePage = () => {
                       className={`w-full rounded-sm px-2.5 py-1.5 ${(touched.trailerType || submitCount > 0) &&
                         errors.trailerType
                         ? "border border-red-400"
-                        : "border border-gray-300"
+                        : "border border-slate-300"
                         }`}
+                      style={{ height: 40, borderRadius: 6, padding: "0 12px", fontSize: 15, color: "#253348" }}
                     >
                       <option value="">Select Stall Type</option>
                       {[
@@ -607,7 +587,7 @@ const VehiclePage = () => {
 
                   {/* Stall Size */}
                   <div className="sm:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Stall Size
                     </label>
                     <Field
@@ -616,8 +596,9 @@ const VehiclePage = () => {
                       className={`w-full rounded-sm px-2.5 py-1.5 ${(touched.stallSize || submitCount > 0) &&
                         errors.stallSize
                         ? "border border-red-400"
-                        : "border border-gray-300"
+                        : "border border-slate-300"
                         }`}
+                      style={{ height: 39, borderRadius: 2, padding: "0 12px", fontSize: 15, color: "#253348" }}
                     >
                       <option value="">Select Stall Size</option>
                       {[
@@ -638,17 +619,17 @@ const VehiclePage = () => {
 
                   {/* Images */}
                   <div className="sm:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Upload Vehicle Images
                     </label>
-                    <p className="mb-2 text-xs font-medium text-gray-500">
+                    <p className="mb-2.5 text-[12px] text-[#718096]">
                       Images must be {MAX_IMAGE_UPLOAD_SIZE_LABEL} or less.
                     </p>
-                    <div className="flex flex-wrap gap-3 p-3 border border-gray-200 rounded-xl">
+                    <div className="flex min-h-[112px] flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-[#fbfaf8] p-3">
                       {[...Array(5)].map((_, i) => (
                         <div
                           key={i}
-                          className="relative w-24 h-24 border border-dashed rounded-[16px] flex items-center justify-center"
+                          className="relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-white transition hover:border-[#BF9B53]"
                         >
                           <input
                             type="file"
@@ -677,7 +658,7 @@ const VehiclePage = () => {
                                 URL.createObjectURL(values.images[i])
                               }
                               alt="preview"
-                              className="w-full h-full object-cover rounded-[16px]"
+                              className="h-full w-full rounded-[14px] bg-[#f3ecdd] object-contain"
                             />
                           ) : (
                             <RiImageAddLine className="text-2xl text-gray-400" />
@@ -694,7 +675,7 @@ const VehiclePage = () => {
 
                   {/* Notes */}
                   <div className="sm:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="mb-1.5 block text-[14px] font-medium text-[#27364a]">
                       Notes
                     </label>
                     <Field
@@ -702,23 +683,23 @@ const VehiclePage = () => {
                       name="notes"
                       rows="3"
                       placeholder="Add any additional notes about this vehicle"
-                      className="min-h-[140px] w-full rounded-sm border border-gray-300 px-2.5 py-2"
+                      className="min-h-[82px] w-full rounded-md border border-slate-300 px-3 py-2.5 text-[15px] text-[#253348] placeholder:text-slate-400"
                     />
                   </div>
 
                   {/* Buttons */}
-                  <div className="sm:col-span-2 flex justify-end gap-3 mt-6">
+                  <div className="absolute bottom-0 left-0 right-0 z-20 flex justify-end gap-3 border-t border-slate-200 bg-white px-5 py-2.5 shadow-[0_-8px_20px_rgba(15,23,42,0.04)] sm:px-8">
                     <button
                       type="button"
                       onClick={closeModal}
-                      className="px-5 py-2 border border-gray-400 rounded-lg hover:bg-gray-50 transition"
+                      className="h-[40px] rounded-lg border border-slate-400 px-6 text-[15px] text-slate-700 transition hover:bg-slate-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="px-5 py-2 bg-[#bf9b53] text-white rounded-lg hover:opacity-90 transition disabled:opacity-50"
+                      className="h-[40px] rounded-lg bg-[#bf9b53] px-7 text-[15px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                     >
                       {editingVehicle ? "Update" : "Save"}
                     </button>
@@ -726,6 +707,7 @@ const VehiclePage = () => {
                 </Form>
               )}
             </Formik>
+          </div>
           </div>
         </div>
       )}
