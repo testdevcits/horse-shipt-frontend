@@ -194,6 +194,9 @@ export const CustomerShipmentProvider = ({ children }) => {
           )
         );
         setCurrentShipment(res.data.shipment);
+        // Refresh the list response as well so dashboard/cards on both navigation
+        // paths immediately receive the updated horse photo URL.
+        await fetchShipments();
         return res.data.shipment;
       }
 
