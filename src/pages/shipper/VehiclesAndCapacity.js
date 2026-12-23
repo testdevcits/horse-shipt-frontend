@@ -10,6 +10,7 @@ import * as Yup from "yup";
 import { useVehicle } from "../../contexts/shipperContext/VehicleContext";
 import { useDriver } from "../../contexts/shipperContext/DriverContext";
 import { useAuth } from "../../contexts/AuthContext";
+import { useShipperProfile } from "../../contexts/ShipperProfileContext";
 
 import ConfirmModal from "../../components/common/ConfirmModal";
 import PageLoader from "../../components/common/PageLoader";
@@ -31,9 +32,11 @@ const VehiclePage = () => {
   // --------- Driver Context ---------
   const { drivers = [] } = useDriver();
   const { user } = useAuth();
+  const { profile } = useShipperProfile();
   // Only the authenticated profile controls Driver Mode. Do not use the
   // browser cache here, because it can keep showing "Me" after disablement.
-  const selfDriverEnabled = user?.selfDriverEnabled === true;
+  const selfDriverEnabled = (profile?.selfDriverEnabled ?? user?.selfDriverEnabled) === true &&
+    localStorage.getItem("selfDriverEnabled") !== "false";
 
   // --------- State ---------
   const [showModal, setShowModal] = useState(false);
