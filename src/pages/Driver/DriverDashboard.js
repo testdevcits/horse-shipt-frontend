@@ -855,7 +855,8 @@ const DriverChatTab = ({ token, driver, loading }) => {
   }, [fetchDriverChats]);
 
   useEffect(() => {
-    if (!selectedChat || !token) return;
+    if (!selectedChat?.shipmentId || !token) return;
+    const selectedShipmentId = selectedChat.shipmentId;
     let cancelled = false;
 
     const openRoom = async () => {
@@ -864,14 +865,14 @@ const DriverChatTab = ({ token, driver, loading }) => {
       try {
         const res = await axios.post(
           `${API_BASE_URL}/driver/driver/chat/room`,
-          { shipmentId: selectedChat.shipmentId },
+          { shipmentId: selectedShipmentId },
           authHeaders
         );
         const nextRoomId = res.data?.roomId || res.data?.room?._id;
         if (!nextRoomId || cancelled) return;
         setRoomId(nextRoomId);
         setSelectedChat((current) =>
-          current?.shipmentId === selectedChat.shipmentId
+          current?.shipmentId === selectedShipmentId
             ? { ...current, isChatLocked: Boolean(res.data?.isChatLocked) }
             : current
         );
@@ -889,7 +890,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
     return () => {
       cancelled = true;
     };
-  }, [authHeaders, fetchMessages, selectedChat, token]);
+  }, [authHeaders, fetchMessages, selectedChat?.shipmentId, token]);
 
   useEffect(() => {
     if (!roomId || !token) return;
@@ -965,7 +966,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
                       </div>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-black text-slate-900">
-                          {chat.name || "Shipper"}
+                          {chat.shipmentCode || "Shipment"}
                         </p>
                         <p className="truncate text-xs text-slate-500">
                           {chat.shipmentCode || "Shipment"}
@@ -988,7 +989,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
             <>
               <div className="border-b border-[#eee7d9] p-4">
                 <p className="text-sm font-black text-slate-900">
-                  {selectedChat.name || "Shipper"}
+                  {selectedChat.shipmentCode || "Shipment"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   {selectedChat.chatTitle}
