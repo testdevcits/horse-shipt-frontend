@@ -748,7 +748,7 @@ const ChatOverview = () => {
                   {selectedUser.isOnline ? "Online" : "Offline"}
                 </span>
               </div>
-              {!chatDriver?.isSelfDriver && (
+              {chatDriver && (
                 <button
                   type="button"
                   onClick={addAssignedDriverToChat}
@@ -763,7 +763,9 @@ const ChatOverview = () => {
                     ) : (
                       <>
                         {driverInChat ? "Remove " : "Add "}
-                        <span className="text-[#BF9B53]">{chatDriver?.name || "driver"}</span>
+                        <span className="text-[#BF9B53]">
+                          {chatDriver?.isSelfDriver ? "Me" : chatDriver?.name || "driver"}
+                        </span>
                         {" from this chat"}
                       </>
                     )}

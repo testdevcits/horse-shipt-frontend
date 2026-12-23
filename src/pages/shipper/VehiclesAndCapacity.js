@@ -31,7 +31,9 @@ const VehiclePage = () => {
   // --------- Driver Context ---------
   const { drivers = [] } = useDriver();
   const { user } = useAuth();
-  const selfDriverEnabled = user?.selfDriverEnabled || localStorage.getItem("selfDriverEnabled") === "true";
+  // Only the authenticated profile controls Driver Mode. Do not use the
+  // browser cache here, because it can keep showing "Me" after disablement.
+  const selfDriverEnabled = user?.selfDriverEnabled === true;
 
   // --------- State ---------
   const [showModal, setShowModal] = useState(false);
@@ -304,11 +306,15 @@ const VehiclePage = () => {
                     <p className="mt-0.5 font-montserrat text-[12px] leading-[18px] text-[#718096]">
                       {vehicle.vehicleType || "N/A"} | {vehicle.transportType || "N/A"}
                     </p>
-                    {vehicle.driver?.name && (
+                    {vehicle.driver?.name && String(vehicle.driver?._id) !== String(user?._id) ? (
                       <p className="mt-1 text-[12px] font-semibold text-emerald-700">
                         Assigned driver: {vehicle.driver.name}
                       </p>
-                    )}
+                    ) : selfDriverEnabled ? (
+                      <p className="mt-1 text-[12px] font-semibold text-emerald-700">
+                        You are the driver for this vehicle
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
