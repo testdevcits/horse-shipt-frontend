@@ -288,7 +288,11 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
 
   // ── Find shipment ─────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!idToUse) return;
+    if (!idToUse) {
+      setDetailLoadError("This alert does not contain a valid shipment reference.");
+      setDetailLookupComplete(true);
+      return;
+    }
 
     const invitedShipments = (invitations || [])
       .filter((invite) => invite?.status === "pending")
