@@ -360,32 +360,38 @@ const VehiclePage = () => {
                     Assign Driver
                   </label>
                   <div className="flex items-center gap-2">
+                    {(() => {
+                      const currentDriverId = vehicle.driver?._id ? String(vehicle.driver._id) : "";
+                      const availableDrivers = activeDrivers.filter((driver) => String(driver._id) !== currentDriverId);
+                      return (<>
                     <CustomDropdown
-                      value={selectedDriver[vehicle._id] ?? vehicle.driver?._id ?? ""}
+                      value={selectedDriver[vehicle._id] ?? ""}
                       onChange={(e) => setSelectedDriver((prev) => ({ ...prev, [vehicle._id]: e.target.value }))}
                       className="h-[40px] min-w-0 flex-1 rounded-[5px] border border-[#e6e1d8] bg-white px-3 text-[12px] text-[#536071] outline-none focus:border-[#BF9B53]"
-                      disabled={activeDrivers.length === 0}
+                      disabled={availableDrivers.length === 0}
                     >
                       <option value="">
-                        {activeDrivers.length === 0 ? "Driver not available" : "Select Driver"}
+                        {availableDrivers.length === 0 ? "No other driver available" : vehicle.driver?.name ? "Select new driver" : "Select Driver"}
                       </option>
-                      {activeDrivers.map((driver) => (
+                      {availableDrivers.map((driver) => (
                         <option key={driver._id} value={driver._id}>{driver.name}</option>
                       ))}
                     </CustomDropdown>
                     <button
                       type="button"
                       onClick={() => handleAssignDriver(vehicle._id)}
-                      disabled={activeDrivers.length === 0 || !(selectedDriver[vehicle._id] ?? vehicle.driver?._id) || loading}
+                      disabled={availableDrivers.length === 0 || !selectedDriver[vehicle._id] || loading}
                       className={`h-[40px] shrink-0 rounded-[5px] px-4 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                        activeDrivers.length > 0 && (selectedDriver[vehicle._id] ?? vehicle.driver?._id) && !loading
+                        availableDrivers.length > 0 && selectedDriver[vehicle._id] && !loading
                           ? "bg-[#BF9B53] text-white hover:bg-[#a9853f]"
                           : "bg-[#e5e7eb] text-[#394150] hover:bg-[#d9dce1]"
                       }`}
                       title="Save selected driver"
                     >
-                      Save Driver
+                      {vehicle.driver ? "Change Driver" : "Save Driver"}
                     </button>
+                      </>);
+                    })()}
                   </div>
                   {activeDrivers.length === 0 && (
                     <p className="mt-1.5 text-[12px] font-medium text-red-500">Driver not available. Please add new driver.</p>
