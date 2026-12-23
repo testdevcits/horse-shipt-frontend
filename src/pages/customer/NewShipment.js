@@ -53,7 +53,7 @@ const getMediaUrl = (media) => {
 };
 
 const hasHorsePhoto = (photo) =>
-  (typeof File !== "undefined" && photo instanceof File) ||
+  (typeof Blob !== "undefined" && photo instanceof Blob) ||
   Boolean(getMediaUrl(photo));
 
 const NewShipment = () => {
@@ -670,8 +670,12 @@ const NewShipment = () => {
           formData.append(`horses[${idx}][notes]`, h.notes || "");
 
           // Allow the horse photo to be replaced while editing shipment metadata.
-          if (h.photo instanceof File) {
-            formData.append(`horses[${idx}][photo]`, h.photo);
+          if (h.photo instanceof Blob) {
+            formData.append(
+              `horses[${idx}][photo]`,
+              h.photo,
+              h.photo.name || `horse-${idx + 1}.jpg`
+            );
           }
 
           if (h.cogins instanceof File) {
