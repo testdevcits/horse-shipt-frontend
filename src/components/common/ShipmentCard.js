@@ -11,6 +11,7 @@ const CustomerShipmentCard = ({ shipment }) => {
   if (!shipment || !shipment.horses?.length) return null;
 
   const horse = shipment.horses[0];
+  const displayImage = (url) => (url || "").replace(/\/upload\/[^/]+\//, "/upload/c_fill,w_800,h_600,g_auto,q_auto,f_auto/");
 
   const truncateText = (text, maxLength = 18) => {
     if (!text) return "";
@@ -27,11 +28,7 @@ const CustomerShipmentCard = ({ shipment }) => {
 
   const handleNavigateWithQuery = () => {
     const token = createShipmentQueryToken(shipment._id);
-    const params = new URLSearchParams({
-      shipmentId: shipment._id,
-      ref: token,
-    });
-    navigate(`/customer/my-shipments?${params.toString()}`);
+    navigate(`/customer/my-shipments/${shipment._id}?ref=${encodeURIComponent(token)}`);
   };
 
   const pickupDateText = `${formatDate(shipment?.pickupDateRange?.start)} - ${formatDate(
@@ -67,9 +64,9 @@ const CustomerShipmentCard = ({ shipment }) => {
       <div className="flex flex-col gap-4 min-[1400px]:flex-row">
         <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#F5EDDC] sm:w-[280px] lg:w-[250px] min-[1400px]:w-[280px]">
           <img
-            src={horse?.photo?.url || "https://via.placeholder.com/150?text=Horse"}
+            src={displayImage(horse?.photo?.url) || "https://via.placeholder.com/150?text=Horse"}
             alt={horse?.registeredName || "Horse"}
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-contain object-center"
             onError={(e) => {
               e.target.src = "https://via.placeholder.com/150?text=Horse";
             }}

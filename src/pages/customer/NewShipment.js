@@ -669,6 +669,11 @@ const NewShipment = () => {
           formData.append(`horses[${idx}][generalInfo]`, h.generalInfo || "");
           formData.append(`horses[${idx}][notes]`, h.notes || "");
 
+          // Allow the horse photo to be replaced while editing shipment metadata.
+          if (h.photo instanceof File) {
+            formData.append(`horses[${idx}][photo]`, h.photo);
+          }
+
           if (h.cogins instanceof File) {
             formData.append(`horses[${idx}][cogins]`, h.cogins);
           }

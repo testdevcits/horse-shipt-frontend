@@ -289,6 +289,7 @@ const AppRoutes = () => {
           <Route path="new-shipment/:id" element={<NewShipment />} />
           <Route path="profile/edit" element={<EditProfile />} />
           <Route path="my-shipments" element={<MyShipmentDetails />} />
+          <Route path="my-shipments/:id" element={<MyShipmentDetails />} />
           <Route
             path="find-shippers/:shipmentId"
             element={<FindShippers />}

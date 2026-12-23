@@ -229,10 +229,10 @@ const CustomerLayout = () => {
         />
 
         <main
-          className={`flex flex-col bg-[#F7F5F1] ${isOrdersPage ? "" : "pb-16 flex-1"} transition-all duration-300 ${isChatPage ? "overflow-hidden min-h-0" : "overflow-auto"}`}
+          className={`flex min-w-0 flex-1 flex-col bg-[#F7F5F1] ${isOrdersPage ? "" : "pb-16"} transition-all duration-300 ${isChatPage ? "overflow-hidden min-h-0" : "overflow-auto"}`}
           style={{ marginLeft: sidebarOffset }}
         >
-          <div className={`${isOrdersPage ? "" : "flex-1 min-h-0"} ${isChatPage ? "h-full min-h-0 overflow-hidden p-4 pb-4 sm:p-6 sm:pb-4 lg:p-8 lg:pb-4" : "p-4 sm:p-6 md:p-8"}`}>
+          <div className={`w-full min-w-0 ${isOrdersPage ? "" : "flex-1 min-h-0"} ${isChatPage ? "h-full min-h-0 overflow-hidden p-4 pb-4 sm:p-6 sm:pb-4 lg:p-8 lg:pb-4" : "p-4 sm:p-6 md:p-8"}`}>
             <Outlet />
           </div>
           <LegalFooter leftOffset={sidebarOffset} staticPosition={isOrdersPage} />

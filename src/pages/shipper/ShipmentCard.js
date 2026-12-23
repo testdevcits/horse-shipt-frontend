@@ -48,7 +48,7 @@ const ShipmentCard = ({ shipment, invitation, isHighlighted = false }) => {
   if (!shipment) return null;
 
   const horse = shipment.horses?.[0] || {};
-  const horseImageSrc = horse?.photo?.url || horseIcon;
+  const horseImageSrc = (horse?.photo?.url || "").replace(/\/upload\/[^/]+\//, "/upload/c_fill,w_800,h_600,g_auto,q_auto,f_auto/") || horseIcon;
   const st = statusConfig[shipment.status] || statusConfig.open_for_offers;
   const isInvitedShipment = Boolean(invitation || shipment.__isInvitedShipment);
   const distanceMiles = shipment.estimatedDistance?.miles;
@@ -142,7 +142,7 @@ const ShipmentCard = ({ shipment, invitation, isHighlighted = false }) => {
         <img
           src={horseImageSrc}
           alt={horse?.registeredName || "Horse"}
-          className="aspect-[4/3] w-full bg-[#F5EDDC] object-contain"
+          className="aspect-[4/3] w-full bg-[#F5EDDC] object-cover"
           onError={handleHorseImageError}
         />
       </div>
@@ -155,7 +155,7 @@ const ShipmentCard = ({ shipment, invitation, isHighlighted = false }) => {
       <img
         src={horseImageSrc}
         alt={horse?.registeredName || "Horse"}
-        className="aspect-[4/3] w-full bg-[#F5EDDC] object-contain"
+        className="aspect-[4/3] w-full bg-[#F5EDDC] object-cover"
         onError={handleHorseImageError}
       />
     </div>

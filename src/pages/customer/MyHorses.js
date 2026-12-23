@@ -52,7 +52,7 @@ const FileUploadControl = ({
               <img
                 src={previewUrl}
                 alt={label}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
             ) : (
               <div className="text-center">

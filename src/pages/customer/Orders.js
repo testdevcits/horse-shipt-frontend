@@ -70,6 +70,7 @@ const StatusChip = ({ status }) => {
    HorseCard
 ───────────────────────────────────────── */
 const HorseCard = ({ horse, idx }) => {
+  const displayImage = (url) => (url || "").replace(/\/upload\/[^/]+\//, "/upload/c_fill,w_800,h_600,g_auto,q_auto,f_auto/");
   const openDoc = async (url) => {
     if (!url) return;
     const preview = window.open("about:blank", "_blank");
@@ -96,9 +97,9 @@ const HorseCard = ({ horse, idx }) => {
       {horse.photo?.url ? (
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EDDC]">
           <img
-            src={horse.photo.url}
+            src={displayImage(horse.photo.url)}
             alt={horse.registeredName}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
           <span className="absolute top-2 left-2 bg-black/60 text-white text-xs font-bold px-2.5 py-1 rounded-full">
             Horse #{idx + 1}
@@ -676,7 +677,7 @@ const ShipmentRow = ({ s, onView }) => {
         <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden self-center rounded-md border border-gray-200 bg-[#F5EDDC] text-[#BF9B53]">
           {firstHorseImage ? (
             <div className="absolute inset-0 overflow-hidden bg-[#F5EDDC]">
-              <img src={firstHorseImage} alt="horse" className="h-full w-full object-cover" />
+              <img src={firstHorseImage} alt="horse" className="h-full w-full object-contain" />
             </div>
           ) : (
             <FiImage size={24} strokeWidth={1.8} />
@@ -743,7 +744,7 @@ const ShipmentRow = ({ s, onView }) => {
           <div className="relative aspect-[4/3] w-20 rounded-lg shrink-0 overflow-hidden border border-gray-300 bg-[#F5EDDC]">
             {firstHorseImage ? (
               <div className="absolute inset-0 overflow-hidden bg-[#F5EDDC]">
-                <img src={firstHorseImage} alt="horse" className="h-full w-full object-cover" />
+                <img src={firstHorseImage} alt="horse" className="h-full w-full object-contain" />
               </div>
             ) : (
               <div
@@ -952,11 +953,7 @@ const AllShipments = () => {
   const handleNavigateToDetails = (shipment = selected) => {
     if (!shipment) return;
     const token = createShipmentQueryToken(shipment._id);
-    const params = new URLSearchParams({
-      shipmentId: shipment._id,
-      ref: token,
-    });
-    navigate(`/customer/my-shipments?${params.toString()}`);
+    navigate(`/customer/my-shipments/${shipment._id}?ref=${encodeURIComponent(token)}`);
     setSelected(null);
   };
 
@@ -1200,8 +1197,8 @@ const AllShipments = () => {
               <span aria-hidden="true" className="text-lg leading-none">+</span>
               New Shipment
             </button>
-            <div className="bg-[#BF9B53] rounded-sm px-3 py-2 text-center min-w-14">
-              <p className="text-lg font-bold text-white leading-none">
+            <div className="flex h-[42px] min-w-[56px] flex-col items-center justify-center rounded-md bg-[#BF9B53] px-3 text-center">
+              <p className="text-lg font-bold leading-none text-white">
                 {shipments.length}
               </p>
               <p className="text-xs text-white font-medium mt-0.5">Total</p>

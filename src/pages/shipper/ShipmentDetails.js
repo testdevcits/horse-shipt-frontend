@@ -542,8 +542,8 @@ const ShipmentDetails = ({ shipmentId: defaultId }) => {
 
       {showQuoteSuccess && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-sm bg-white shadow-lg border border-emerald-100 p-4 sm:p-5 text-center">
-            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-sm bg-emerald-50 border border-emerald-200">
+          <div className="w-full max-w-md rounded-2xl bg-white shadow-lg border border-emerald-100 p-4 sm:p-5 text-center">
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200">
               <CheckCircle2 className="w-10 h-10 text-emerald-600" />
             </div>
             <h3 className="text-2xl font-black text-gray-900">

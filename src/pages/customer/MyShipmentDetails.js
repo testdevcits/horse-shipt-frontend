@@ -266,7 +266,7 @@ const MyShipmentDetails = () => {
                 <img
                   src={shipment.horses?.[0]?.photo?.url || "/placeholder.png"}
                   alt="Shipment"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               </div>
               <div className="order-2 md:order-1 w-full md:w-[40%] flex flex-col gap-8">

@@ -46,11 +46,7 @@ const VehiclePage = () => {
   const [fetched, setFetched] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState({});
   const getVehicleDisplayImageUrl = (url = "") =>
-    url.replace(/\/(c_pad[^/]*\/)/, (transformSegment) =>
-      transformSegment
-        .replace("c_pad", "c_limit")
-        .replace(/,b_rgb:[^,/]+/, "")
-    );
+    url.replace(/\/upload\/[^/]+\//, "/upload/c_fill,w_800,h_600,g_auto,q_auto,f_auto/");
   const activeDrivers = [
     ...drivers.filter((driver) => driver.isActive),
     ...(selfDriverEnabled ? [{ ...user, _id: user?._id || user?.id || "self-driver", name: `${user?.name || "Me"} (Me)` }] : []),
@@ -281,10 +277,9 @@ const VehiclePage = () => {
                     }))}
                     altPrefix="vehicle"
                     fallbackText="No image"
-                    className="w-full"
-                    imageFit="contain"
-                    imageClassName="object-contain"
-                    dynamicAspectRatio
+                    className="aspect-[4/3] w-full"
+                    imageFit="cover"
+                    imageClassName="object-cover"
                   />
                 ) : (
                   <div className="flex aspect-[4/3] w-full flex-col items-center justify-center text-[#9b8050]">
