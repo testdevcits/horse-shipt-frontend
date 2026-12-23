@@ -1052,7 +1052,16 @@ const DriverChatTab = ({ token, driver, loading }) => {
                         <p className={`mb-1 text-[12px] font-bold ${mine ? "text-white/80" : "text-[#BF9B53]"}`}>
                           {mine ? "You" : message.senderName || senderLabel}
                         </p>
-                        <p>{message.message}</p>
+                        {message.message && <p>{message.message}</p>}
+                        {Array.isArray(message.media || message.attachments) && (message.media || message.attachments).map((item, index) => (
+                          item?.url ? (
+                            item.type === "image" ? (
+                              <img key={`${message._id}-media-${index}`} src={item.url} alt={item.originalName || "Attachment"} className="mt-2 max-h-56 max-w-full rounded-lg object-contain" />
+                            ) : (
+                              <a key={`${message._id}-media-${index}`} href={item.url} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-semibold underline">View attachment</a>
+                            )
+                          ) : null
+                        ))}
                         <p
                           className={`mt-1 text-[10px] ${
                             mine ? "text-white/75" : "text-slate-400"
