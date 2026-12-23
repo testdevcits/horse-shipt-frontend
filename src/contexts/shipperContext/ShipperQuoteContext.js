@@ -74,12 +74,14 @@ export const ShipperQuoteProvider = ({ children }) => {
       Toast.success("Quote sent successfully");
       return { success: true, data: res.data.quote };
     } catch (err) {
-      Toast.error(
-        err.response?.data?.message || err.message || "Failed to send quote"
-      );
+      const status = err.response?.status;
+      const message = status === 413
+        ? "The contract could not be uploaded because the request is too large. The maximum contract size is 18 MB. Please compress the PDF or choose a smaller file and try again."
+        : err.response?.data?.message || err.message || "Failed to send quote";
+      Toast.error(message);
       return {
         success: false,
-        message: err.response?.data?.message || err.message || "Failed to send quote",
+        message,
         needsStripeAccount: Boolean(err.response?.data?.needsStripeAccount),
       };
     } finally {

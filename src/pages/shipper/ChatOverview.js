@@ -90,6 +90,28 @@ const renderMessageText = (text = "") => {
   );
 };
 
+const formatChatMessage = (message = "") => {
+  const normalized = String(message).trim().toLowerCase();
+  if (normalized.includes("driver") && normalized.includes("removed from this shipment chat")) {
+    return "Driver removed";
+  }
+  if (normalized.includes("driver changed") || normalized.includes("new driver has been added")) {
+    return "Driver changed";
+  }
+  if (normalized.includes("assigned driver has been added to this shipment chat")) {
+    return "Driver added";
+  }
+  return message;
+};
+
+const isDriverStatusMessage = (message = "") => {
+  const text = String(message).trim().toLowerCase();
+  return text.startsWith("driver added") ||
+    text.startsWith("driver changed") ||
+    text.startsWith("driver removed") ||
+    (text.includes("assigned driver") && text.includes("shipment chat"));
+};
+
 const mergeMessages = (current, incoming) => {
   const messagesById = new Map();
   [...current, ...incoming].forEach((message, index) => {
@@ -766,6 +788,20 @@ const ChatOverview = () => {
               {messages.map((msg, i) => (
                 <React.Fragment key={msg._id || i}>
                 <ChatDateSeparator message={msg} previousMessage={messages[i - 1]} />
+                {isDriverStatusMessage(msg.message || msg.text) ? (
+                  <div className="flex items-center gap-3 py-1 text-xs font-medium text-slate-500">
+                    <span className="h-px flex-1 bg-slate-200" />
+                    <span className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2.5 py-1.5">
+                      {String(msg.message || msg.text).toLowerCase().includes("removed") ? (
+                        <FiUserMinus size={13} />
+                      ) : (
+                        <FiUserPlus size={13} />
+                      )}
+                      {formatChatMessage(msg.message || msg.text)}
+                    </span>
+                    <span className="h-px flex-1 bg-slate-200" />
+                  </div>
+                ) : (
                 <div
                   className={`flex ${
                     msg.senderRole === "shipper"
@@ -822,7 +858,7 @@ const ChatOverview = () => {
                       !msg.isDeleted &&
                         (msg.message || msg.text) && (
                           <p className="break-words">
-                            {renderMessageText(msg.message || msg.text)}
+                            {renderMessageText(formatChatMessage(msg.message || msg.text))}
                           </p>
                         )
                     )}
@@ -866,6 +902,7 @@ const ChatOverview = () => {
                     </div>
                   </div>
                 </div>
+                )}
                 </React.Fragment>
               ))}
               <div ref={chatEndRef} />

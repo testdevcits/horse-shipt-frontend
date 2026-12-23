@@ -1,7 +1,10 @@
 import React, { useRef, useState, useEffect } from "react";
 import { ImagePlus } from "lucide-react";
-import { MAX_IMAGE_UPLOAD_SIZE_LABEL, validateImageUpload } from "../../utils/uploadValidation";
+import { validateImageUpload } from "../../utils/uploadValidation";
 import { compressImageForUpload } from "../../utils/compressUpload";
+
+const MAX_HORSE_PHOTO_SIZE = 5 * 1024 * 1024;
+const MAX_HORSE_PHOTO_SIZE_LABEL = "5 MB";
 
 const ImageInput = ({ file, onChange, label, required, error }) => {
   const inputRef = useRef();
@@ -43,7 +46,10 @@ const ImageInput = ({ file, onChange, label, required, error }) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
 
-    const validationError = validateImageUpload(selectedFile);
+    const validationError = validateImageUpload(selectedFile, {
+      maxSizeBytes: MAX_HORSE_PHOTO_SIZE,
+      maxSizeLabel: MAX_HORSE_PHOTO_SIZE_LABEL,
+    });
     if (validationError) {
       setLocalError(validationError);
       e.target.value = "";
@@ -59,7 +65,10 @@ const ImageInput = ({ file, onChange, label, required, error }) => {
     const droppedFile = e.dataTransfer.files[0];
     if (!droppedFile) return;
 
-    const validationError = validateImageUpload(droppedFile);
+    const validationError = validateImageUpload(droppedFile, {
+      maxSizeBytes: MAX_HORSE_PHOTO_SIZE,
+      maxSizeLabel: MAX_HORSE_PHOTO_SIZE_LABEL,
+    });
     if (validationError) {
       setLocalError(validationError);
       return;
@@ -126,7 +135,7 @@ const ImageInput = ({ file, onChange, label, required, error }) => {
                 Click or drag image
               </p>
               <p className="text-xs text-slate-600">
-                PNG, JPG, GIF up to {MAX_IMAGE_UPLOAD_SIZE_LABEL}
+                PNG, JPG, GIF up to {MAX_HORSE_PHOTO_SIZE_LABEL} (optimized on upload)
               </p>
             </div>
           </div>

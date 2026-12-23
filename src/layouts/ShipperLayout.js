@@ -79,8 +79,8 @@ const ShipperLayout = () => {
   }, [isDesktop]);
 
   useEffect(() => {
-    fetchStripeStatus();
-  }, [fetchStripeStatus]);
+    if (isSubscribed) fetchStripeStatus();
+  }, [fetchStripeStatus, isSubscribed]);
 
   useEffect(() => {
     if (isSubscribed && needsOnboarding && !isPaymentTab) {

@@ -18,6 +18,7 @@ export const VehicleProvider = ({ children }) => {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(false);
   const vehiclesRequestRef = useRef(null);
+  const initialFetchAttemptedRef = useRef(false);
 
   // ---------------- GET VEHICLES ----------------
   const fetchVehicles = useCallback(async () => {
@@ -32,6 +33,7 @@ export const VehicleProvider = ({ children }) => {
       .catch(() => Toast.error("Failed to fetch vehicles"))
       .finally(() => {
         vehiclesRequestRef.current = null;
+        initialFetchAttemptedRef.current = true;
         setLoading(false);
       });
 
@@ -40,7 +42,7 @@ export const VehicleProvider = ({ children }) => {
 
   // ---------------- AUTO FETCH ----------------
   useEffect(() => {
-    if (vehicles.length === 0) {
+    if (vehicles.length === 0 && !initialFetchAttemptedRef.current) {
       fetchVehicles();
     }
   }, [fetchVehicles, vehicles.length]);

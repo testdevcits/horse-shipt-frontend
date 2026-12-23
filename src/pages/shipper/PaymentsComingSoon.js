@@ -178,7 +178,7 @@ const PaymentsSettings = () => {
   const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => {
-    fetchStripeStatus();
+    fetchStripeStatus({ force: true });
   }, [fetchStripeStatus]);
 
   if (loading) {

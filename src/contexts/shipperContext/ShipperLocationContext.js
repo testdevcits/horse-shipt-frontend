@@ -87,15 +87,14 @@ export const ShipperLocationProvider = ({ children }) => {
     }
   };
 
-  // ---------------- AUTO FETCH ON LOGIN ----------------
+  // Location is fetched only when a screen explicitly requests it. This
+  // provider is mounted app-wide, so fetching here adds a request to unrelated pages.
   useEffect(() => {
-    if (token && user?.role === "shipper") {
-      fetchCurrentLocation();
-    } else {
+    if (!token || user?.role !== "shipper") {
       setLocation(null);
       locationRequestRef.current = null;
     }
-  }, [token, user, fetchCurrentLocation]);
+  }, [token, user?.role]);
 
   // ---------------- CONTEXT PROVIDER ----------------
   return (

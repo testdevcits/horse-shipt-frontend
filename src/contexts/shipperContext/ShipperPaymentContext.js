@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback, useRef } from "react";
 import axios from "axios";
 import { useAuth } from "../AuthContext";
 import { API_BASE_URL } from "../../config/api";
@@ -16,28 +16,43 @@ export const ShipperPaymentProvider = ({ children }) => {
   const [clientSecret, setClientSecret] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const stripeStatusRequestRef = useRef(null);
+  const stripeStatusFetchedAtRef = useRef(0);
 
   // ================= FETCH STRIPE STATUS =================
-  const fetchStripeStatus = useCallback(async () => {
+  const fetchStripeStatus = useCallback(async ({ force = false } = {}) => {
     if (!token) return;
+    if (stripeStatusRequestRef.current) return stripeStatusRequestRef.current;
+    if (
+      !force &&
+      stripeStatus &&
+      Date.now() - stripeStatusFetchedAtRef.current < 30_000
+    ) return stripeStatus;
 
     setLoading(true);
     setError(null);
 
-    try {
-      const res = await axios.get(`${API_BASE_URL}/shipper/stripe/status`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setStripeStatus(res.data);
-      setNeedsOnboarding(!res.data.onboardingCompleted);
-    } catch (err) {
-      
-      setNeedsOnboarding(true);
-      setError(err?.response?.data?.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [token]);
+    const request = (async () => {
+      try {
+        const res = await axios.get(`${API_BASE_URL}/shipper/stripe/status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setStripeStatus(res.data);
+        setNeedsOnboarding(!res.data.onboardingCompleted);
+        stripeStatusFetchedAtRef.current = Date.now();
+        return res.data;
+      } catch (err) {
+        setNeedsOnboarding(true);
+        setError(err?.response?.data?.message);
+        return null;
+      } finally {
+        stripeStatusRequestRef.current = null;
+        setLoading(false);
+      }
+    })();
+    stripeStatusRequestRef.current = request;
+    return request;
+  }, [stripeStatus, token]);
 
   // ================= ENABLE PAYMENTS =================
   const enablePayments = useCallback(async () => {

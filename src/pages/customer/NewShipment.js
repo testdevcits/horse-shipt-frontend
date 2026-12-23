@@ -13,8 +13,9 @@ import Toast from "../../components/common/Toast";
 import { useCustomerShipments } from "../../contexts/customerContext/CustomerShipmentContext";
 import PageLoader from "../../components/common/PageLoader";
 import ConfirmModal from "../../components/common/ConfirmModal";
-import { getFileSizeError } from "../../utils/uploadValidation";
+import { getFileSizeError, validateImageUpload } from "../../utils/uploadValidation";
 import { useReview } from "../../contexts/customerContext/ReviewContext";
+import { useAuth } from "../../contexts/AuthContext";
 
 const steps = [
   { id: 1, title: "Pickup Date" },
@@ -69,6 +70,7 @@ const NewShipment = () => {
   } = useCustomerShipments();
 
   const location = useLocation();
+  const { user } = useAuth();
   const { id } = useParams();
 
   const isEditMode = location.state?.editMode;
@@ -114,6 +116,130 @@ const NewShipment = () => {
   const [recipientEmail, setRecipientEmail] = useState("");
 
   const myHorsesApplied = useRef(false);
+  const draftStorageKey = `horseShipt.newShipmentDraft.${user?._id || "guest"}`;
+  const draftRestored = useRef(false);
+  const draftHydrated = useRef(false);
+  const [isDraftReady, setIsDraftReady] = useState(false);
+
+  useEffect(() => {
+    if (isEditMode || requestedMetadataOnly || !user?._id || draftRestored.current) return;
+
+    try {
+      const savedDraft = localStorage.getItem(draftStorageKey);
+      if (savedDraft) {
+        const draft = JSON.parse(savedDraft);
+        myHorsesApplied.current = true;
+        setCurrentStep(Math.min(Math.max(Number(draft.currentStep) || 1, 1), steps.length));
+        setPickupLocation(draft.pickupLocation || "");
+        setPickupTimeOption(draft.pickupTimeOption || "on");
+        setPickupStartDate(draft.pickupStartDate || "");
+        setPickupEndDate(draft.pickupEndDate || "");
+        setPickupCoords(draft.pickupCoords || null);
+        setDeliveryLocation(draft.deliveryLocation || "");
+        setDeliveryTimeOption(draft.deliveryTimeOption || "on");
+        setDeliveryStartDate(draft.deliveryStartDate || "");
+        setDeliveryEndDate(draft.deliveryEndDate || "");
+        setDeliveryCoords(draft.deliveryCoords || null);
+        setNumberOfHorses(Math.max(Number(draft.numberOfHorses) || 1, 1));
+        setHorses(Array.isArray(draft.horses) && draft.horses.length
+          ? draft.horses.map((horse) => ({ ...defaultHorse, ...horse }))
+          : [{ ...defaultHorse }]);
+        setAdditionalInfo(draft.additionalInfo || "");
+        setRecipientEmail(draft.recipientEmail || "");
+        setInvitedShippers(Array.isArray(draft.invitedShippers) ? draft.invitedShippers : []);
+      }
+    } catch {
+      localStorage.removeItem(draftStorageKey);
+    } finally {
+      draftRestored.current = true;
+      setIsDraftReady(true);
+    }
+  }, [draftStorageKey, isEditMode, requestedMetadataOnly, user?._id]);
+
+  useEffect(() => {
+    if (isEditMode || requestedMetadataOnly || !user?._id || !isDraftReady) return;
+
+    const fileSafeHorses = horses.map((horse) => ({
+      ...horse,
+      photo: horse.photo instanceof File ? null : horse.photo,
+      cogins: horse.cogins instanceof File ? null : horse.cogins,
+      healthCertificate: horse.healthCertificate instanceof File ? null : horse.healthCertificate,
+      otherDocuments: horse.otherDocuments instanceof File ? null : horse.otherDocuments,
+    }));
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(draftStorageKey, JSON.stringify({
+          currentStep,
+          pickupLocation,
+          pickupTimeOption,
+          pickupStartDate,
+          pickupEndDate,
+          pickupCoords,
+          deliveryLocation,
+          deliveryTimeOption,
+          deliveryStartDate,
+          deliveryEndDate,
+          deliveryCoords,
+          numberOfHorses,
+          horses: fileSafeHorses,
+          additionalInfo,
+          recipientEmail,
+          invitedShippers,
+        }));
+      } catch {
+        // Large or unavailable browser storage should not block the shipment form.
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [
+    additionalInfo,
+    currentStep,
+    deliveryCoords,
+    deliveryEndDate,
+    deliveryLocation,
+    deliveryStartDate,
+    deliveryTimeOption,
+    draftStorageKey,
+    horses,
+    invitedShippers,
+    isEditMode,
+    numberOfHorses,
+    pickupCoords,
+    pickupEndDate,
+    pickupLocation,
+    pickupStartDate,
+    pickupTimeOption,
+    recipientEmail,
+    requestedMetadataOnly,
+    user?._id,
+    isDraftReady,
+  ]);
+
+  useEffect(() => {
+    if (isEditMode || requestedMetadataOnly || isInitializing || !draftRestored.current) return;
+    if (!draftHydrated.current) {
+      draftHydrated.current = true;
+      return;
+    }
+
+    setHorses((currentHorses) => {
+      let changed = false;
+      const nextHorses = currentHorses.map((horse) => {
+        if (!horse.selectedHorseId || horse.selectedHorseId === "new") return horse;
+        const savedHorse = myHorses.find((item) => item._id === horse.selectedHorseId);
+        if (!savedHorse) return horse;
+        changed = true;
+        return {
+          ...horse,
+          photo: horse.photo || savedHorse.photo || null,
+          cogins: horse.cogins || savedHorse.cogins || null,
+          healthCertificate: horse.healthCertificate || savedHorse.healthCertificate || null,
+          otherDocuments: horse.otherDocuments || savedHorse.otherDocuments || null,
+        };
+      });
+      return changed ? nextHorses : currentHorses;
+    });
+  }, [isEditMode, isInitializing, myHorses, requestedMetadataOnly]);
 
   /* ==========================================
      EFFECT: LOAD DATA IN EDIT MODE
@@ -302,7 +428,12 @@ const NewShipment = () => {
 
   const handleHorseFileChange = (index, field, file) => {
     if (file instanceof File) {
-      const validationError = getFileSizeError(file);
+      const validationError = field === "photo"
+        ? validateImageUpload(file, {
+            maxSizeBytes: 5 * 1024 * 1024,
+            maxSizeLabel: "5 MB",
+          })
+        : getFileSizeError(file);
       if (validationError) {
         setErrors((prev) => ({ ...prev, [`${field}${index}`]: validationError }));
         Toast.error(validationError);
@@ -328,6 +459,9 @@ const NewShipment = () => {
      HANDLER: Cancel Shipment
      ========================================== */
   const handleCancel = () => {
+    if (!isEditMode && !requestedMetadataOnly && user?._id) {
+      localStorage.removeItem(draftStorageKey);
+    }
     setPickupLocation("");
     setPickupTimeOption("on");
     setPickupStartDate("");
@@ -628,6 +762,7 @@ const NewShipment = () => {
         }
       } else {
         const createdShipment = await createShipment(formData);
+        if (createdShipment?._id) localStorage.removeItem(draftStorageKey);
         if (publishNow && createdShipment?._id) {
           await publishShipment(createdShipment._id);
           Toast.success("Shipment saved and published");

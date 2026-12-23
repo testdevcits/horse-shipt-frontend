@@ -18,10 +18,9 @@ import {
   CheckCircle2,
   LoaderCircle,
 } from "lucide-react";
-import { getFileSizeError } from "../../utils/uploadValidation";
 
-const MAX_CONTRACT_FILE_SIZE = 25 * 1024 * 1024;
-const MAX_CONTRACT_FILE_SIZE_LABEL = "25 MB";
+const MAX_CONTRACT_FILE_SIZE = 18 * 1024 * 1024;
+const MAX_CONTRACT_FILE_SIZE_LABEL = "18 MB";
 const PLATFORM_FEE_RATE = 0.05;
 const CARD_PROCESSING_RATE = 0.029;
 const CARD_PROCESSING_FLAT = 0.3;
@@ -384,13 +383,6 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
                             return;
                           }
 
-                          const imageValidationError = getFileSizeError(file);
-                          if (imageValidationError) {
-                            showToast(imageValidationError, "error");
-                            event.target.value = "";
-                            return;
-                          }
-
                           setContractFile(file);
                         }}
                       />
@@ -402,7 +394,7 @@ const OfferSubmitModal = ({ shipment, onClose, onSuccess }) => {
                               : "Attach shipper contract"}
                           </p>
                           <p className="text-xs text-slate-500 mt-1">
-                            Optional PDF or image (up to 25 MB). Customers can
+                            Optional PDF or image (up to 18 MB). Customers can
                             review it before accepting the quote.
                           </p>
                         </div>

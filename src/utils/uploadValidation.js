@@ -13,15 +13,22 @@ export const isPdfFile = (file) => file?.type === "application/pdf";
 export const isImageTooLarge = (file) =>
   isImageFile(file) && Number(file.size || 0) > MAX_IMAGE_UPLOAD_SIZE;
 
-export const validateImageUpload = (file, { requireImage = true } = {}) => {
+export const validateImageUpload = (
+  file,
+  {
+    requireImage = true,
+    maxSizeBytes = MAX_IMAGE_UPLOAD_SIZE,
+    maxSizeLabel = MAX_IMAGE_UPLOAD_SIZE_LABEL,
+  } = {}
+) => {
   if (!file) return "";
 
   if (requireImage && !isImageFile(file)) {
     return "Please upload a valid image file.";
   }
 
-  if (isImageTooLarge(file)) {
-    return IMAGE_SIZE_ERROR;
+  if (Number(file.size || 0) > maxSizeBytes) {
+    return `Image size must be ${maxSizeLabel} or less.`;
   }
 
   return "";

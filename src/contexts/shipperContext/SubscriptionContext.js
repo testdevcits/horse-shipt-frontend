@@ -315,14 +315,10 @@ export const SubscriptionProvider = ({ children }) => {
     hasFetched.current = fetchKey;
 
     getMySubscription();
-    getSubscriptionPlan();
-    getBillingHistory();
   }, [
     token,
     isShipper,
     getMySubscription,
-    getSubscriptionPlan,
-    getBillingHistory,
   ]);
 
   return (

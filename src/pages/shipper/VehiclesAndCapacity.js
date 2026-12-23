@@ -53,11 +53,15 @@ const VehiclePage = () => {
 
   // --------- Fetch vehicles on mount ---------
   useEffect(() => {
-    if (!fetched && fetchVehicles) {
-      fetchVehicles();
+    if (!fetched) {
+      if (vehicles.length > 0) {
+        setFetched(true);
+        return;
+      }
+      if (fetchVehicles) fetchVehicles();
       setFetched(true);
     }
-  }, [fetched, fetchVehicles]);
+  }, [fetched, fetchVehicles, vehicles.length]);
 
   // --------- Assign Driver ---------
   const handleAssignDriver = async (vehicleId) => {

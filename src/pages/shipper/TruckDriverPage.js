@@ -2,6 +2,7 @@ import CustomDropdown from "../../components/common/CustomDropdown";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../../contexts/AuthContext";
+import { useShipperProfile } from "../../contexts/ShipperProfileContext";
 import { SHIPPER_API_BASE_URL } from "../../config/api";
 import { useDriver } from "../../contexts/shipperContext/DriverContext";
 import { useVehicle } from "../../contexts/shipperContext/VehicleContext";
@@ -68,18 +69,17 @@ const DriverActionButton = ({ children, icon, tone = "gold", ...props }) => {
 };
 
 const TruckDriverPage = () => {
+  const { profile } = useShipperProfile();
   const { token } = useAuth();
   const [selfDriverEnabled, setSelfDriverEnabled] = useState(() => localStorage.getItem("selfDriverEnabled") === "true");
-  const [selfDriverLoading, setSelfDriverLoading] = useState(true);
+  const [selfDriverLoading, setSelfDriverLoading] = useState(false);
   const [confirmSelfDriver, setConfirmSelfDriver] = useState(false);
   useEffect(() => {
-    if (!token) return;
-    setSelfDriverLoading(true);
-    axios.get(`${SHIPPER_API_BASE_URL}/profile`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => { const enabled = Boolean(res.data?.shipper?.selfDriverEnabled || res.data?.data?.selfDriverEnabled || res.data?.user?.selfDriverEnabled); setSelfDriverEnabled(enabled); localStorage.setItem("selfDriverEnabled", String(enabled)); })
-      .catch(() => {})
-      .finally(() => setSelfDriverLoading(false));
-  }, [token]);
+    if (!profile) return;
+    const enabled = Boolean(profile.selfDriverEnabled);
+    setSelfDriverEnabled(enabled);
+    localStorage.setItem("selfDriverEnabled", String(enabled));
+  }, [profile]);
   const toggleSelfDriver = async () => {
     const next = !selfDriverEnabled;
     setSelfDriverLoading(true);

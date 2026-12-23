@@ -18,6 +18,7 @@ import {
   FiSend,
   FiHeadphones,
   FiCamera,
+  FiMessageSquare,
 } from "react-icons/fi";
 import { MdMyLocation } from "react-icons/md";
 import ConfirmModal from "../../components/common/ConfirmModal";
@@ -869,6 +870,11 @@ const DriverChatTab = ({ token, driver, loading }) => {
         const nextRoomId = res.data?.roomId || res.data?.room?._id;
         if (!nextRoomId || cancelled) return;
         setRoomId(nextRoomId);
+        setSelectedChat((current) =>
+          current?.shipmentId === selectedChat.shipmentId
+            ? { ...current, isChatLocked: Boolean(res.data?.isChatLocked) }
+            : current
+        );
         await fetchMessages(nextRoomId);
       } catch (error) {
         if (!cancelled) {
@@ -900,7 +906,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
   const sendMessage = async (event) => {
     event.preventDefault();
     const messageText = newMessage.trim();
-    if (!messageText || !roomId || sending) return;
+    if (!messageText || !roomId || sending || selectedChat?.isChatLocked) return;
 
     setSending(true);
     try {
@@ -1036,22 +1042,30 @@ const DriverChatTab = ({ token, driver, loading }) => {
 
               <form
                 onSubmit={sendMessage}
-                className="flex items-center gap-3 border-t border-[#eee7d9] bg-white p-4"
+                className="flex flex-col gap-3 border-t border-[#eee7d9] bg-white p-4"
               >
+                {selectedChat.isChatLocked && (
+                  <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                    Chat is locked because this shipment is completed.
+                  </p>
+                )}
+                <div className="flex items-center gap-3">
                 <input
                   value={newMessage}
                   onChange={(event) => setNewMessage(event.target.value)}
-                  placeholder="Type a message..."
-                  className="min-w-0 flex-1 border border-[#e6e1d8] px-4 py-3 text-sm outline-none focus:border-[#c09a4a]"
+                  disabled={selectedChat.isChatLocked}
+                  placeholder={selectedChat.isChatLocked ? "Chat locked after shipment completion" : "Type a message..."}
+                  className="min-w-0 flex-1 border border-[#e6e1d8] px-4 py-3 text-sm outline-none focus:border-[#c09a4a] disabled:bg-slate-100 disabled:text-slate-500"
                 />
                 <button
                   type="submit"
-                  disabled={sending || !newMessage.trim()}
+                  disabled={sending || !newMessage.trim() || selectedChat.isChatLocked}
                   className="inline-flex h-11 w-11 items-center justify-center bg-[#c09a4a] text-white transition hover:bg-[#aa8439] disabled:opacity-40"
-                  title="Send message"
+                  title={selectedChat.isChatLocked ? "Chat locked" : "Send message"}
                 >
                   <FiSend size={18} />
                 </button>
+                </div>
               </form>
             </>
           ) : (
@@ -1069,6 +1083,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
 const TABS = [
   { id: "home", label: "Home", Icon: FiHome },
   { id: "trips", label: "Trips", Icon: FiList },
+  { id: "chat", label: "Chat", Icon: FiMessageSquare },
   { id: "location", label: "Location", Icon: MdMyLocation },
   { id: "profile", label: "Profile", Icon: FiUser },
 ];
@@ -1086,7 +1101,7 @@ const SidebarTabNav = ({ activeTab, setActiveTab, navigate, onLogout }) => (
       <div className="space-y-1">
         {TABS.map(({ id, label, Icon, path }) => {
           const active = activeTab === id;
-          const subLabel = id === "home" ? "Shipment overview" : id === "trips" ? "All shipments" : id === "location" ? "Tracking" : "Account";
+          const subLabel = id === "home" ? "Shipment overview" : id === "trips" ? "All shipments" : id === "chat" ? "Shipment messages" : id === "location" ? "Tracking" : "Account";
           return (
             <button key={id} onClick={() => (path ? navigate(path) : setActiveTab(id))} className={`group w-full rounded-r-xl border-l-[3px] px-2 py-2 text-left transition-all ${active ? "border-[#c09a4a] bg-[#f7f0df] text-[#8a6a2c]" : "border-transparent text-slate-600 hover:bg-[#faf8f3]"}`}>
               <div className="flex items-center gap-2.5">

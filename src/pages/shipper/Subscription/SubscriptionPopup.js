@@ -49,6 +49,7 @@ const SubscriptionPopup = () => {
     hasAccess,
     createSubscription,
     plan, // raw API response: { data: { daily: {...}, trialDays, currency } }
+    getSubscriptionPlan,
   } = useSubscription();
 
   const {
@@ -76,6 +77,10 @@ const SubscriptionPopup = () => {
   useEffect(() => {
     if (isOpen) fetchPaymentStatus();
   }, [isOpen, fetchPaymentStatus]);
+
+  useEffect(() => {
+    if (isOpen) getSubscriptionPlan();
+  }, [getSubscriptionPlan, isOpen]);
 
   useEffect(() => {
     const openPopup = () => {

@@ -236,6 +236,8 @@ const BillingHistory = () => {
     loading: subscriptionLoading,
     planLoading,
     cancelSubscription,
+    getBillingHistory,
+    getSubscriptionPlan,
   } = useSubscription();
 
   const [filter, setFilter] = useState("all");
@@ -245,6 +247,11 @@ const BillingHistory = () => {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [timezoneFormat] = useState("usa");
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    getBillingHistory();
+    getSubscriptionPlan();
+  }, [getBillingHistory, getSubscriptionPlan]);
 
   // ─── Normalize a date value ───────────────────────────────────────────────
   const normalizeDateStr = (value) => {
