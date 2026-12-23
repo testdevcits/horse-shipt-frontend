@@ -92,14 +92,12 @@ const renderMessageText = (text = "") => {
 
 const formatChatMessage = (message = "") => {
   const normalized = String(message).trim().toLowerCase();
-  if (normalized.includes("driver") && normalized.includes("removed from this shipment chat")) {
-    return "Driver removed";
-  }
+  if (normalized.startsWith("driver removed")) return message;
   if (normalized.includes("driver changed") || normalized.includes("new driver has been added")) {
-    return "Driver changed";
+    return message;
   }
   if (normalized.includes("assigned driver has been added to this shipment chat")) {
-    return "Driver added";
+    return message;
   }
   return message;
 };
@@ -811,15 +809,15 @@ const ChatOverview = () => {
                 </p>
               )}
 
-              {!messagesLoading && messages.filter((msg) => !isDriverStatusMessage(msg.message || msg.text)).length === 0 && (
+              {!messagesLoading && messages.length === 0 && (
                 <p className="text-gray-400 text-sm text-center">
                   No messages yet
                 </p>
               )}
 
-              {messages.filter((msg) => !isDriverStatusMessage(msg.message || msg.text)).map((msg, i, visibleMessages) => (
+              {messages.map((msg, i) => (
                 <React.Fragment key={msg._id || i}>
-                <ChatDateSeparator message={msg} previousMessage={visibleMessages[i - 1]} />
+                <ChatDateSeparator message={msg} previousMessage={messages[i - 1]} />
                 {isDriverStatusMessage(msg.message || msg.text) ? (
                   <div className="flex items-center gap-3 py-1 text-xs font-medium text-slate-500">
                     <span className="h-px flex-1 bg-slate-200" />

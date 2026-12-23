@@ -65,9 +65,9 @@ const renderMessageText = (text = "") => {
 
 const formatChatMessage = (message = "") => {
   const normalized = String(message).trim().toLowerCase();
-  if (normalized.includes("driver") && normalized.includes("removed from this shipment chat")) return "Driver removed";
-  if (normalized.includes("driver changed") || normalized.includes("new driver has been added")) return "Driver changed";
-  if (normalized.includes("assigned driver has been added to this shipment chat")) return "Driver added";
+  if (normalized.startsWith("driver removed")) return message;
+  if (normalized.includes("driver changed") || normalized.includes("new driver has been added")) return message;
+  if (normalized.startsWith("driver added") || normalized.includes("assigned driver has been added to this shipment chat")) return message;
   return message;
 };
 
