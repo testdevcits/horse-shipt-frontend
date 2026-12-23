@@ -565,7 +565,7 @@ const NewShipment = () => {
           stepErrors[`stallType${idx}`] = "Stall type required";
         }
       });
-    } else if ((currentStep === 4 || currentStep === 5) && !isMetadataOnlyMode) {
+    } else if (currentStep === 4 || currentStep === 5) {
       horses.slice(0, numberOfHorses).forEach((h, idx) => {
         if (!hasHorsePhoto(h.photo)) {
           stepErrors[`photo${idx}`] = "Horse photo is required";
@@ -633,7 +633,7 @@ const NewShipment = () => {
   const handleFinish = async (publishNow = false) => {
     if (!validateStep()) return;
 
-    if (!isMetadataOnlyMode) {
+    {
       const missingPhoto = horses
         .slice(0, numberOfHorses)
         .some((horse) => !hasHorsePhoto(horse.photo));
