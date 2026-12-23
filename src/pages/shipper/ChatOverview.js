@@ -236,9 +236,13 @@ const ChatOverview = () => {
 
         const nextRoomId = roomRes.data?.roomId || roomRes.data?.room?._id;
         if (!nextRoomId || cancelled) return;
-        setChatDriver(roomRes.data?.driver || selectedUser.assignedDriver || null);
+        setChatDriver(
+          roomRes.data && Object.prototype.hasOwnProperty.call(roomRes.data, "driver")
+            ? roomRes.data.driver
+            : selectedUser.assignedDriver || null
+        );
         const roomParticipants = roomRes.data?.room?.participants || [];
-        const assignedDriverId = roomRes.data?.driver?._id || selectedUser.assignedDriver?._id;
+        const assignedDriverId = roomRes.data?.driver?._id;
         const roomHasAssignedDriver = roomParticipants.some(
           (participant) => participant.role === "driver" &&
             String(participant.userId?._id || participant.userId) === String(assignedDriverId)
