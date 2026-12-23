@@ -128,7 +128,7 @@ const mergeMessages = (current, incoming) => {
 
 const ChatOverview = () => {
   const { customers, loading, fetchCustomers } = useShipperChat();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { shouldUsePollingFallback } = useSocketStatus();
   const [searchParams] = useSearchParams();
 
@@ -143,6 +143,7 @@ const ChatOverview = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [newMessage, setNewMessage] = useState("");
+  const [mentionQuery, setMentionQuery] = useState(null);
   const partnerTyping = useChatTyping(roomId, newMessage);
   const [selectedImage, setSelectedImage] = useState(null);
   const [sending, setSending] = useState(false);
@@ -153,6 +154,31 @@ const ChatOverview = () => {
   const [deletingMessage, setDeletingMessage] = useState(false);
   const [addingDriver, setAddingDriver] = useState(false);
   const [now, setNow] = useState(Date.now());
+
+  const mentionCandidates = [
+    selectedUser?.name ? { name: selectedUser.name, role: "Customer" } : null,
+    chatDriver?.name && !chatDriver?.isSelfDriver
+      ? { name: chatDriver.name, role: "Driver" }
+      : null,
+    user?.name ? { name: user.name, role: "Shipper" } : null,
+  ].filter(Boolean);
+  const mentionSuggestions = mentionCandidates.filter((person) =>
+    person.name.toLowerCase().includes(String(mentionQuery || "").toLowerCase())
+  );
+
+  const updateMessageWithMention = (value) => {
+    setNewMessage(value);
+    const match = value.match(/(?:^|\s)@([^\s@]*)$/);
+    setMentionQuery(match ? match[1] : null);
+  };
+
+  const insertMention = (person) => {
+    const nextMessage = newMessage.replace(/(?:^|\s)@[^\s@]*$/, (match) =>
+      `${match.startsWith(" ") ? " " : ""}@${person.name} `
+    );
+    setNewMessage(nextMessage);
+    setMentionQuery(null);
+  };
 
   const chatEndRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -964,18 +990,36 @@ const ChatOverview = () => {
                 >
                   <FiImage size={18} />
                 </button>
+                <div className="relative min-w-0 flex-1 w-full">
+                {mentionQuery !== null && mentionSuggestions.length > 0 && !isChatLocked && (
+                  <div className="absolute bottom-full left-0 z-30 mb-2 w-full max-w-xs overflow-hidden rounded-md border bg-white shadow-lg">
+                    {mentionSuggestions.map((person) => (
+                      <button
+                        type="button"
+                        key={`${person.role}-${person.name}`}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => insertMention(person)}
+                        className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-[#F8F3E8]"
+                      >
+                        <span className="font-medium text-slate-800">{person.name}</span>
+                        <span className="text-xs text-slate-400">{person.role}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <input
                   value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
+                  onChange={(e) => updateMessageWithMention(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                   disabled={isChatLocked}
-                  className="min-w-0 flex-1 rounded border px-3 py-2 disabled:bg-gray-100 disabled:text-gray-500"
+                  className="block w-full min-w-0 rounded border px-3 py-2 disabled:bg-gray-100 disabled:text-gray-500"
                   placeholder={
                     isChatLocked
                       ? "Chat locked after shipment completion"
                       : "Type a message..."
                   }
                 />
+                </div>
                 <button
                   onClick={isChatLocked ? undefined : handleSendMessage}
                   disabled={sending || isChatLocked}

@@ -105,6 +105,22 @@ const CustomerChatOverview = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [newMessage, setNewMessage] = useState("");
+  const [mentionQuery, setMentionQuery] = useState(null);
+  const mentionSuggestions = selectedShipper?.name && mentionQuery !== null &&
+    selectedShipper.name.toLowerCase().includes(String(mentionQuery).toLowerCase())
+    ? [selectedShipper]
+    : [];
+  const updateMessageWithMention = (value) => {
+    setNewMessage(value);
+    const match = value.match(/(?:^|\s)@([^\s@]*)$/);
+    setMentionQuery(match ? match[1] : null);
+  };
+  const insertMention = (person) => {
+    setNewMessage(newMessage.replace(/(?:^|\s)@[^\s@]*$/, (match) =>
+      `${match.startsWith(" ") ? " " : ""}@${person.name} `
+    ));
+    setMentionQuery(null);
+  };
   const partnerTyping = useChatTyping(roomId, newMessage);
   const [selectedImage, setSelectedImage] = useState(null);
   const [sending, setSending] = useState(false);
@@ -514,10 +530,11 @@ const CustomerChatOverview = () => {
   };
 
   const handleSendMessage = () => {
+    const activeRoomId = roomId || activeRoomIdRef.current;
     if (
       selectedShipper?.isChatLocked ||
       (!newMessage.trim() && !selectedImage) ||
-      !roomId ||
+      !activeRoomId ||
       sending
     )
       return;
@@ -530,10 +547,9 @@ const CustomerChatOverview = () => {
 
     setSending(true);
     axios
-      .post(`${API_BASE_URL}/customer/chat/rooms/${roomId}/messages`, formData, {
+      .post(`${API_BASE_URL}/customer/chat/rooms/${activeRoomId}/messages`, formData, {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
         },
       })
       .then((res) => {
@@ -886,19 +902,33 @@ const CustomerChatOverview = () => {
                 >
                   <FiImage size={18} />
                 </button>
+                <div className="relative min-w-0 flex-1 w-full">
+                {mentionQuery !== null && mentionSuggestions.length > 0 && !isChatLocked && (
+                  <div className="absolute bottom-full left-0 z-30 mb-2 w-full max-w-xs overflow-hidden rounded-md border bg-white shadow-lg">
+                    {mentionSuggestions.map((person) => (
+                      <button type="button" key={person._id || person.name}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => insertMention(person)}
+                        className="w-full px-3 py-2 text-left text-sm font-medium hover:bg-[#F8F3E8]"
+                      >@{person.name}</button>
+                    ))}
+                  </div>
+                )}
                 <input
                   value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
+                  onChange={(e) => updateMessageWithMention(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                   disabled={isChatLocked}
-                  className="min-w-0 flex-1 rounded border px-3 py-2 disabled:bg-gray-100 disabled:text-gray-500"
+                  className="block w-full min-w-0 rounded border px-3 py-2 disabled:bg-gray-100 disabled:text-gray-500"
                   placeholder={
                     isChatLocked
                       ? "Chat locked after shipment completion"
                       : "Type a message..."
                   }
                 />
+                </div>
                 <button
+                  type="button"
                   onClick={isChatLocked ? undefined : handleSendMessage}
                   disabled={sending || isChatLocked}
                   className="inline-flex min-w-[72px] items-center justify-center gap-2 rounded bg-system-primary px-4 text-white disabled:opacity-60"
