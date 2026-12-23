@@ -113,10 +113,13 @@ const CustomerChatOverview = () => {
   const [filter, setFilter] = useState("all");
   const [newMessage, setNewMessage] = useState("");
   const [mentionQuery, setMentionQuery] = useState(null);
-  const mentionSuggestions = selectedShipper?.name && mentionQuery !== null &&
-    selectedShipper.name.toLowerCase().includes(String(mentionQuery).toLowerCase())
-    ? [selectedShipper]
-    : [];
+  const mentionCandidates = [
+    selectedShipper?.name ? { name: selectedShipper.name, role: "Shipper" } : null,
+    selectedShipper?.driver?.name ? { name: selectedShipper.driver.name, role: "Driver" } : null,
+  ].filter(Boolean);
+  const mentionSuggestions = mentionCandidates.filter((person) =>
+    person.name.toLowerCase().includes(String(mentionQuery || "").toLowerCase())
+  );
   const updateMessageWithMention = (value) => {
     setNewMessage(value);
     const match = value.match(/(?:^|\s)@([^\s@]*)$/);
@@ -769,7 +772,7 @@ const CustomerChatOverview = () => {
                     }`}
                   >
                     <div className={`mb-1 text-[11px] font-bold ${msg.senderRole === "customer" ? "text-white/80" : "text-[#9b7a39]"}`}>
-                      {msg.senderRole === "customer" ? "You" : msg.senderRole === "shipper" ? "Shipper" : "Driver"}
+                      {msg.senderRole === "customer" ? "You" : msg.senderName || (msg.senderRole === "shipper" ? "Shipper" : "Driver")}
                     </div>
                     {msg.isDeleted ? (
                       <p className="whitespace-nowrap italic opacity-80">This message was deleted</p>
@@ -921,8 +924,8 @@ const CustomerChatOverview = () => {
                       <button type="button" key={person._id || person.name}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => insertMention(person)}
-                        className="w-full px-3 py-2 text-left text-sm font-medium hover:bg-[#F8F3E8]"
-                      >@{person.name}</button>
+                        className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-[#F8F3E8]"
+                      ><span className={`font-semibold ${person.role === "Driver" ? "text-emerald-600" : "text-[#a47b2c]"}`}>@{person.name}</span><span className="text-xs text-slate-400">{person.role}</span></button>
                     ))}
                   </div>
                 )}

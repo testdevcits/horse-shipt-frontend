@@ -18,6 +18,7 @@ import {
   FiSend,
   FiHeadphones,
   FiCamera,
+  FiImage,
   FiMessageSquare,
 } from "react-icons/fi";
 import { MdMyLocation } from "react-icons/md";
@@ -684,8 +685,8 @@ const TripsTab = ({ allShipments, loading, formatDate, navigate }) => {
   }
 
   return (
-    <div className="chat-page w-full min-h-0 overflow-hidden px-4 pt-4 pb-4 md:px-0 md:pb-4">
-      <div className="grid gap-3 md:grid-cols-4">
+    <div className="w-full min-w-0 px-0 pb-8">
+      <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-5">
         {filters.map((item) => {
           const active = filter === item.id;
           return (
@@ -809,7 +810,8 @@ const DriverChatTab = ({ token, driver, loading }) => {
   const [fetchingChats, setFetchingChats] = useState(false);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [sending, setSending] = useState(false);
-  const [showEmoji, setShowEmoji] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const imageInputRef = useRef(null);
   const chatEndRef = useRef(null);
   const openedShipmentRef = useRef(null);
 
@@ -910,13 +912,13 @@ const DriverChatTab = ({ token, driver, loading }) => {
   const sendMessage = async (event) => {
     event.preventDefault();
     const messageText = newMessage.trim();
-    if (!messageText || !roomId || sending || selectedChat?.isChatLocked) return;
+    if ((!messageText && !imageFile) || !roomId || sending || selectedChat?.isChatLocked) return;
 
     setSending(true);
     try {
       const res = await axios.post(
         `${API_BASE_URL}/driver/driver/chat/rooms/${roomId}/messages`,
-        { message: messageText },
+        (() => { const form = new FormData(); form.append("message", messageText); if (imageFile) form.append("image", imageFile); return form; })(),
         authHeaders
       );
       const sentMessage = res.data?.data;
@@ -928,6 +930,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
         );
       }
       setNewMessage("");
+      setImageFile(null);
     } catch (error) {
       Toast.error(error.response?.data?.message || "Failed to send message");
     } finally {
@@ -938,10 +941,10 @@ const DriverChatTab = ({ token, driver, loading }) => {
   if (loading || fetchingChats) return <HomeSkeleton />;
 
   return (
-    <div className="w-full px-4 pt-4 pb-28 md:px-0 md:pb-8">
-      <div className="grid h-[calc(100dvh-150px)] max-h-[calc(100dvh-150px)] min-h-0 overflow-hidden bg-white md:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="min-h-0 border-b border-[#eee7d9] md:border-b-0 md:border-r">
-          <div className="border-b border-[#eee7d9] p-4">
+    <div className="w-full px-0 pt-0 pb-20 md:pb-4">
+      <div className="grid h-[680px] min-h-[620px] w-full overflow-hidden bg-white md:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="min-h-0">
+          <div className="border-b border-[#eee7d9] px-3 py-3">
             <p className="text-sm font-black text-slate-900">Driver Chat</p>
             <p className="mt-1 text-xs text-slate-500">
               Message the customer and shipper about assigned trips.
@@ -990,7 +993,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
         <section className="flex min-h-0 flex-col overflow-hidden">
           {selectedChat ? (
             <>
-              <div className="border-b border-[#eee7d9] p-4">
+              <div className="shrink-0 bg-white px-4 py-3">
                 <p className="text-sm font-black text-slate-900">
                   {selectedChat.shipmentCode || "Shipment"}
                 </p>
@@ -1017,7 +1020,9 @@ const DriverChatTab = ({ token, driver, loading }) => {
                     message.senderId?.toString() === driver?._id?.toString();
                   if (isSystem) return (
                     <div key={message._id} className="flex justify-center py-1">
-                      <span className="rounded-full border border-[#ead9b5] bg-[#fffaf0] px-4 py-1.5 text-xs font-semibold text-[#9b7a39]">{message.message}</span>
+                      <span className="rounded-full border border-[#ead9b5] bg-[#fffaf0] px-4 py-1.5 text-xs font-semibold text-[#9b7a39]">
+                        {/^driver added/i.test(message.message || "") ? "You were added to this chat" : /^driver removed/i.test(message.message || "") ? "You were removed from this chat" : message.message}
+                      </span>
                     </div>
                   );
                   const senderLabel = mine
@@ -1033,8 +1038,8 @@ const DriverChatTab = ({ token, driver, loading }) => {
                       className={`flex ${mine ? "justify-end" : "justify-start"}`}
                     >
                       {!mine && (
-                        <div className="mr-2 mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ead9b5] text-[11px] font-black text-[#8c6b2d]">
-                          {senderLabel[0]}
+                        <div className="mr-2 mt-1 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#ead9b5] text-[11px] font-black text-[#8c6b2d]">
+                          {typeof message.senderImage === "string" && message.senderImage ? <img src={message.senderImage} alt="" className="h-full w-full object-cover" /> : senderLabel[0]}
                         </div>
                       )}
                       <div
@@ -1045,7 +1050,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
                         }`}
                       >
                         <p className={`mb-1 text-[12px] font-bold ${mine ? "text-white/80" : "text-[#BF9B53]"}`}>
-                          {senderLabel}
+                          {mine ? "You" : message.senderName || senderLabel}
                         </p>
                         <p>{message.message}</p>
                         <p
@@ -1067,35 +1072,27 @@ const DriverChatTab = ({ token, driver, loading }) => {
 
               <form
                 onSubmit={sendMessage}
-                className="flex flex-col gap-3 border-t border-[#eee7d9] bg-white p-4"
+                className="shrink-0 flex flex-col gap-2 bg-white p-2"
               >
                 {selectedChat.isChatLocked && (
                   <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
                     Chat is locked because this shipment is completed.
                   </p>
                 )}
-                <div className="flex items-center gap-3">
-                <div className="relative">
-                  <button type="button" onClick={() => setShowEmoji((v) => !v)} className="flex h-11 w-11 items-center justify-center border border-[#e6e1d8] text-xl" title="Add emoji">😊</button>
-                  {showEmoji && (
-                    <div className="absolute bottom-12 left-0 z-20 grid w-48 grid-cols-6 gap-1 rounded-lg border bg-white p-2 shadow-lg">
-                      {["😀","😃","😂","😊","😍","👍","🙏","🎉","❤️","🐴","🚚","✅"].map((emoji) => (
-                        <button key={emoji} type="button" className="rounded p-1 text-xl hover:bg-[#fbf7ef]" onClick={() => { setNewMessage((value) => `${value}${emoji}`); setShowEmoji(false); }}>{emoji}</button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <div className="flex items-center gap-1 bg-white p-1">
+                <input ref={imageInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
+                <button type="button" onClick={() => imageInputRef.current?.click()} className="flex h-11 w-11 items-center justify-center border border-[#e6e1d8] text-[#536071]" title="Attach image"><FiImage size={18} /></button>
                 <input
                   value={newMessage}
                   onChange={(event) => setNewMessage(event.target.value)}
                   disabled={selectedChat.isChatLocked}
                   placeholder={selectedChat.isChatLocked ? "Chat locked after shipment completion" : "Type a message..."}
-                  className="min-w-0 flex-1 border border-[#e6e1d8] px-4 py-3 text-sm outline-none focus:border-[#c09a4a] disabled:bg-slate-100 disabled:text-slate-500"
+                  className="min-w-0 flex-1 rounded-full border border-[#e8dfcf] bg-[#fbf8f2] px-4 py-2.5 text-sm outline-none focus:border-[#BF9B53] disabled:bg-slate-100 disabled:text-slate-500"
                 />
                 <button
                   type="submit"
-                  disabled={sending || !newMessage.trim() || selectedChat.isChatLocked}
-                  className="inline-flex h-11 w-11 items-center justify-center bg-[#c09a4a] text-white transition hover:bg-[#aa8439] disabled:opacity-40"
+                  disabled={sending || (!newMessage.trim() && !imageFile) || selectedChat.isChatLocked}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#BF9B53] text-white transition hover:bg-[#a9853f] disabled:opacity-40"
                   title={selectedChat.isChatLocked ? "Chat locked" : "Send message"}
                 >
                   <FiSend size={18} />
@@ -1138,7 +1135,7 @@ const SidebarTabNav = ({ activeTab, setActiveTab, navigate, onLogout }) => (
           const active = activeTab === id;
           const subLabel = id === "home" ? "Shipment overview" : id === "trips" ? "All shipments" : id === "chat" ? "Shipment messages" : id === "location" ? "Tracking" : "Account";
           return (
-            <button key={id} onClick={() => (path ? navigate(path) : setActiveTab(id))} className={`group w-full rounded-r-xl border-l-[3px] px-2 py-2 text-left transition-all ${active ? "border-[#c09a4a] bg-[#f7f0df] text-[#8a6a2c]" : "border-transparent text-slate-600 hover:bg-[#faf8f3]"}`}>
+            <button key={id} onClick={() => navigate(`/driver/${id === "home" ? "dashboard" : id}`)} className={`group w-full rounded-r-xl border-l-[3px] px-2 py-2 text-left transition-all ${active ? "border-[#c09a4a] bg-[#f7f0df] text-[#8a6a2c]" : "border-transparent text-slate-600 hover:bg-[#faf8f3]"}`}>
               <div className="flex items-center gap-2.5">
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${active ? "bg-[#efe3c2] text-[#8a6a2c]" : "bg-[#f5f3ee] text-slate-500 group-hover:text-[#8a6a2c]"}`}><Icon size={15} /></span>
                 <span className="min-w-0"><span className="block text-[11px] font-bold leading-tight">{label}</span><span className="mt-0.5 block truncate text-[9px] text-slate-400">{subLabel}</span></span>
@@ -1209,7 +1206,7 @@ const InlineTabNav = ({ activeTab, setActiveTab, navigate }) => (
       return (
         <button
           key={id}
-          onClick={() => (path ? navigate(path) : setActiveTab(id))}
+          onClick={() => navigate(`/driver/${id === "home" ? "dashboard" : id}`)}
           className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-black transition-all ${
             active
               ? "border-[#BF9B53] bg-[#BF9B53] text-white"
@@ -1235,7 +1232,7 @@ const BottomTabBar = ({ activeTab, setActiveTab, navigate }) => (
         return (
           <button
             key={id}
-            onClick={() => (path ? navigate(path) : setActiveTab(id))}
+            onClick={() => navigate(`/driver/${id === "home" ? "dashboard" : id}`)}
             className={`flex flex-col items-center gap-0.5 px-3 sm:px-5 py-2 rounded-md transition-all ${
               active
                 ? "bg-header border border-[#BF9B53]"
@@ -1382,6 +1379,8 @@ const DriverDashboard = () => {
   const location = useLocation();
 
   useEffect(() => {
+    const routeTab = { "/driver/chat": "chat", "/driver/location": "location", "/driver/profile": "profile", "/driver/trips": "trips", "/driver/dashboard": "home" }[location.pathname];
+    if (routeTab) setActiveTab(routeTab);
     if (location.state?.activeTab) {
       setActiveTab(location.state.activeTab);
       navigate(location.pathname, { replace: true, state: {} });

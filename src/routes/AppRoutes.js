@@ -223,6 +223,11 @@ const AppRoutes = () => {
                     </ProtectedDriverRoute>
                   }
                 />
+                <Route path="chat" element={<ProtectedDriverRoute><DriverDashboard /></ProtectedDriverRoute>} />
+                <Route path="location" element={<ProtectedDriverRoute><DriverDashboard /></ProtectedDriverRoute>} />
+                <Route path="profile" element={<ProtectedDriverRoute><DriverDashboard /></ProtectedDriverRoute>} />
+                <Route path="trips" element={<ProtectedDriverRoute><DriverDashboard /></ProtectedDriverRoute>} />
+                <Route path="*" element={<Navigate to="dashboard" replace />} />
               </Routes>
             </DriverAuthProvider>
           }

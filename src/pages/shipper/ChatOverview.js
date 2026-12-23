@@ -849,7 +849,7 @@ const ChatOverview = () => {
                     }`}
                   >
                     <div className={`mb-1 text-[11px] font-bold ${msg.senderRole === "shipper" ? "text-white/80" : "text-[#9b7a39]"}`}>
-                      {msg.senderRole === "shipper" ? "You" : msg.senderRole === "customer" ? "Customer" : "Driver"}
+                      {msg.senderRole === "shipper" ? "You" : msg.senderName || (msg.senderRole === "customer" ? "Customer" : "Driver")}
                     </div>
                     {msg.isDeleted ? (
                       <p className="whitespace-nowrap italic opacity-80">This message was deleted</p>
