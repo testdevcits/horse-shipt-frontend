@@ -3,7 +3,7 @@ import useChatTyping from "../../hooks/useChatTyping";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { HiSearch, HiArrowLeft } from "react-icons/hi";
-import { FiCheck, FiEdit2, FiFileText, FiImage, FiLock, FiTrash2, FiX } from "react-icons/fi";
+import { FiCheck, FiEdit2, FiFileText, FiImage, FiLock, FiSend, FiTrash2, FiX } from "react-icons/fi";
 import { FiUserPlus } from "react-icons/fi";
 import { FiUserMinus } from "react-icons/fi";
 import PageLoader from "../../components/common/PageLoader";
@@ -802,7 +802,7 @@ const ChatOverview = () => {
               )}
             </div>
 
-            <div className="chat-scrollbar min-h-0 min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto overscroll-contain p-4">
+            <div className="chat-scrollbar min-h-0 min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto overscroll-contain bg-[#f8f1e3] p-4">
               {messagesLoading && (
                 <p className="text-gray-400 text-sm text-center">
                   Loading messages...
@@ -833,21 +833,26 @@ const ChatOverview = () => {
                   </div>
                 ) : (
                 <div
-                  className={`flex ${
+                  className={`flex w-fit max-w-full ${
                     msg.senderRole === "shipper"
-                      ? "justify-end"
+                      ? "ml-auto justify-end"
                       : "justify-start"
                   }`}
                 >
+                  <div className={`flex items-end gap-1.5 ${msg.senderRole === "shipper" ? "flex-row-reverse" : ""}`}>
+                    <span className="mb-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e3eefc] text-[10px] font-bold text-[#2563a6]">{msg.senderRole === "shipper" ? "Y" : msg.senderRole === "customer" ? "C" : "D"}</span>
                   <div
-                    className={`min-w-0 max-w-[85%] break-words rounded-lg p-2 sm:max-w-[75%] ${
+                      className={`w-fit min-w-[140px] max-w-[95%] break-words rounded-2xl px-3 py-2 shadow-sm sm:max-w-[90%] ${msg.isDeleted ? "min-w-[230px]" : ""} ${
                       msg.senderRole === "shipper"
-                        ? "bg-system-primary text-white"
-                        : "bg-gray-200"
+                        ? "rounded-br-md bg-[#BF9B53] text-white"
+                        : "rounded-bl-md bg-[#fffaf0] text-[#172B4D]"
                     }`}
                   >
+                    <div className={`mb-1 text-[11px] font-bold ${msg.senderRole === "shipper" ? "text-white/80" : "text-[#9b7a39]"}`}>
+                      {msg.senderRole === "shipper" ? "You" : msg.senderRole === "customer" ? "Customer" : "Driver"}
+                    </div>
                     {msg.isDeleted ? (
-                      <p className="italic opacity-80">This message was deleted</p>
+                      <p className="whitespace-nowrap italic opacity-80">This message was deleted</p>
                   ) : msg.media?.length > 0 && (
                       <div className="space-y-2 mb-2">
                         {msg.media.map((item, idx) => (
@@ -930,7 +935,7 @@ const ChatOverview = () => {
                           </div>
                       )}
                     </div>
-                  </div>
+                  </div></div>
                 </div>
                 )}
                 </React.Fragment>
@@ -983,7 +988,7 @@ const ChatOverview = () => {
                   type="button"
                   onClick={() => !isChatLocked && fileInputRef.current?.click()}
                   disabled={isChatLocked}
-                  className="border rounded px-3 text-gray-600 hover:bg-gray-50"
+                  className="relative z-20 shrink-0 border-0 bg-transparent px-1 text-gray-600 hover:bg-gray-50"
                   title="Attach image"
                 >
                   <FiImage size={18} />
@@ -1010,7 +1015,7 @@ const ChatOverview = () => {
                   onChange={(e) => updateMessageWithMention(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                   disabled={isChatLocked}
-                  className="block w-full min-w-0 rounded border px-3 py-2 disabled:bg-gray-100 disabled:text-gray-500"
+                  className="block w-full min-w-0 rounded-full border border-[#e8dfcf] bg-[#fbf8f2] px-4 py-2.5 pl-4 text-sm outline-none focus:border-[#BF9B53] disabled:bg-gray-100 disabled:text-gray-500"
                   placeholder={
                     isChatLocked
                       ? "Chat locked after shipment completion"
@@ -1021,10 +1026,10 @@ const ChatOverview = () => {
                 <button
                   onClick={isChatLocked ? undefined : handleSendMessage}
                   disabled={sending || isChatLocked}
-                  className="inline-flex min-w-[72px] items-center justify-center gap-2 rounded bg-system-primary px-4 text-white disabled:opacity-60"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#BF9B53] text-white disabled:opacity-60"
                   title={isChatLocked ? "Chat locked" : "Send message"}
                 >
-                  {isChatLocked ? <FiLock size={18} /> : sending ? "Sending..." : "Send"}
+                  {isChatLocked ? <FiLock size={18} /> : <FiSend size={18} />}
                 </button>
               </div>
             </div>

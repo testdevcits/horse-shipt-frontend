@@ -239,7 +239,8 @@ select::-webkit-scrollbar-track {
   scrollbar-color: #bf9b53 #f6f2e9;
   scrollbar-gutter: stable;
 }
-.chat-scrollbar::-webkit-scrollbar { width: 7px; }
+.chat-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.chat-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
 .chat-scrollbar::-webkit-scrollbar-track { background: #f6f2e9; border-radius: 8px; }
 .chat-scrollbar::-webkit-scrollbar-thumb {
   background: #bf9b53;
@@ -247,6 +248,12 @@ select::-webkit-scrollbar-track {
   border-radius: 8px;
 }
 .chat-scrollbar::-webkit-scrollbar-thumb:hover { background: #997838; }
+.chat-page, .chat-page * { scrollbar-width: none; -ms-overflow-style: none; }
+.chat-page::-webkit-scrollbar, .chat-page *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+html:has(.chat-page), body:has(.chat-page) { overflow: hidden !important; height: 100%; }
+html:has(.chat-page) *, body:has(.chat-page) * { scrollbar-width: none !important; }
+html:has(.chat-page) *::-webkit-scrollbar, body:has(.chat-page) *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+#root:has(.chat-page) { height: 100dvh; max-height: 100dvh; overflow: hidden !important; }
 /* Shared page heading scale for shipper/customer page headers. */
 .page-title {
   font-size: 32px;

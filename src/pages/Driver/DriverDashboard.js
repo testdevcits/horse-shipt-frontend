@@ -289,7 +289,7 @@ const HomeTab = ({
   );
 
   return (
-    <div className="w-full px-4 pt-4 pb-28 md:px-0 md:pb-8">
+    <div className="chat-page w-full overflow-hidden px-4 pt-4 pb-28 md:px-0 md:pb-8">
       <PermissionAlert
         permission={locationPermission}
         onRequest={onRequestPermission}
@@ -684,7 +684,7 @@ const TripsTab = ({ allShipments, loading, formatDate, navigate }) => {
   }
 
   return (
-    <div className="w-full px-4 pt-4 pb-28 md:px-0 md:pb-8">
+    <div className="chat-page w-full min-h-0 overflow-hidden px-4 pt-4 pb-4 md:px-0 md:pb-4">
       <div className="grid gap-3 md:grid-cols-4">
         {filters.map((item) => {
           const active = filter === item.id;
@@ -794,6 +794,13 @@ const TripsTab = ({ allShipments, loading, formatDate, navigate }) => {
 };
 
 const DriverChatTab = ({ token, driver, loading }) => {
+  useEffect(() => {
+    const htmlOverflow = document.documentElement.style.overflow;
+    const bodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => { document.documentElement.style.overflow = htmlOverflow; document.body.style.overflow = bodyOverflow; };
+  }, []);
   const [chats, setChats] = useState([]);
   const [selectedChat, setSelectedChat] = useState(null);
   const [roomId, setRoomId] = useState(null);
@@ -802,6 +809,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
   const [fetchingChats, setFetchingChats] = useState(false);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
   const chatEndRef = useRef(null);
   const openedShipmentRef = useRef(null);
 
@@ -931,15 +939,15 @@ const DriverChatTab = ({ token, driver, loading }) => {
 
   return (
     <div className="w-full px-4 pt-4 pb-28 md:px-0 md:pb-8">
-      <div className="grid min-h-[620px] overflow-hidden bg-white md:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="border-b border-[#eee7d9] md:border-b-0 md:border-r">
+      <div className="grid h-[calc(100dvh-150px)] max-h-[calc(100dvh-150px)] min-h-0 overflow-hidden bg-white md:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="min-h-0 border-b border-[#eee7d9] md:border-b-0 md:border-r">
           <div className="border-b border-[#eee7d9] p-4">
             <p className="text-sm font-black text-slate-900">Driver Chat</p>
             <p className="mt-1 text-xs text-slate-500">
               Message the customer and shipper about assigned trips.
             </p>
           </div>
-          <div className="max-h-[520px] overflow-y-auto">
+          <div className="min-h-0 overflow-y-auto">
             {chats.length === 0 ? (
               <div className="p-6 text-center text-sm text-slate-500">
                 No active shipment chats found.
@@ -979,7 +987,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
           </div>
         </aside>
 
-        <section className="flex min-h-[620px] flex-col">
+        <section className="flex min-h-0 flex-col overflow-hidden">
           {selectedChat ? (
             <>
               <div className="border-b border-[#eee7d9] p-4">
@@ -987,11 +995,11 @@ const DriverChatTab = ({ token, driver, loading }) => {
                   {selectedChat.shipmentCode || "Shipment"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {selectedChat.chatTitle}
+                  {selectedChat.pickupLocation || "Pickup"} → {selectedChat.deliveryLocation || "Delivery"}
                 </p>
               </div>
 
-              <div className="flex-1 space-y-3 overflow-y-auto bg-[#f8f6f1] p-4">
+              <div className="chat-scrollbar flex-1 min-h-0 space-y-3 overflow-y-auto bg-[#f8f1e3] p-4">
                 {messagesLoading && (
                   <p className="text-center text-xs text-slate-500">
                     Loading messages...
@@ -1003,21 +1011,42 @@ const DriverChatTab = ({ token, driver, loading }) => {
                   </div>
                 )}
                 {messages.map((message) => {
+                  const isSystem = /driver (added|removed|changed)/i.test(String(message.message || ""));
                   const mine =
                     message.senderRole === "driver" &&
                     message.senderId?.toString() === driver?._id?.toString();
+                  if (isSystem) return (
+                    <div key={message._id} className="flex justify-center py-1">
+                      <span className="rounded-full border border-[#ead9b5] bg-[#fffaf0] px-4 py-1.5 text-xs font-semibold text-[#9b7a39]">{message.message}</span>
+                    </div>
+                  );
+                  const senderLabel = mine
+                    ? "You"
+                    : message.senderRole === "customer"
+                      ? "Customer"
+                      : message.senderRole === "shipper"
+                        ? "Shipper"
+                        : "Driver";
                   return (
                     <div
                       key={message._id}
                       className={`flex ${mine ? "justify-end" : "justify-start"}`}
                     >
+                      {!mine && (
+                        <div className="mr-2 mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ead9b5] text-[11px] font-black text-[#8c6b2d]">
+                          {senderLabel[0]}
+                        </div>
+                      )}
                       <div
-                        className={`max-w-[78%] px-4 py-3 text-sm ${
+                        className={`w-fit max-w-[90%] rounded-2xl px-3 py-2 text-sm shadow-sm ${
                           mine
-                            ? "bg-[#c09a4a] text-white"
-                            : "bg-white text-slate-800"
+                            ? "rounded-br-md bg-[#c09a4a] text-white"
+                            : "rounded-bl-md bg-white text-[#172B4D]"
                         }`}
                       >
+                        <p className={`mb-1 text-[12px] font-bold ${mine ? "text-white/80" : "text-[#BF9B53]"}`}>
+                          {senderLabel}
+                        </p>
                         <p>{message.message}</p>
                         <p
                           className={`mt-1 text-[10px] ${
@@ -1046,6 +1075,16 @@ const DriverChatTab = ({ token, driver, loading }) => {
                   </p>
                 )}
                 <div className="flex items-center gap-3">
+                <div className="relative">
+                  <button type="button" onClick={() => setShowEmoji((v) => !v)} className="flex h-11 w-11 items-center justify-center border border-[#e6e1d8] text-xl" title="Add emoji">😊</button>
+                  {showEmoji && (
+                    <div className="absolute bottom-12 left-0 z-20 grid w-48 grid-cols-6 gap-1 rounded-lg border bg-white p-2 shadow-lg">
+                      {["😀","😃","😂","😊","😍","👍","🙏","🎉","❤️","🐴","🚚","✅"].map((emoji) => (
+                        <button key={emoji} type="button" className="rounded p-1 text-xl hover:bg-[#fbf7ef]" onClick={() => { setNewMessage((value) => `${value}${emoji}`); setShowEmoji(false); }}>{emoji}</button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <input
                   value={newMessage}
                   onChange={(event) => setNewMessage(event.target.value)}
