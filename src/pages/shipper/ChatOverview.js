@@ -756,7 +756,7 @@ const ChatOverview = () => {
                 <button
                   type="button"
                   onClick={addAssignedDriverToChat}
-                  disabled={addingDriver || !roomId}
+                  disabled={addingDriver}
                   className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-md border border-[#BF9B53] bg-white px-3 py-2 text-sm font-semibold text-slate-900 transition hover:bg-[#F8F3E8] disabled:cursor-not-allowed disabled:opacity-60"
                   title="Add the assigned driver from this chat"
                 >
@@ -785,15 +785,15 @@ const ChatOverview = () => {
                 </p>
               )}
 
-              {!messagesLoading && messages.length === 0 && (
+              {!messagesLoading && messages.filter((msg) => !isDriverStatusMessage(msg.message || msg.text)).length === 0 && (
                 <p className="text-gray-400 text-sm text-center">
                   No messages yet
                 </p>
               )}
 
-              {messages.map((msg, i) => (
+              {messages.filter((msg) => !isDriverStatusMessage(msg.message || msg.text)).map((msg, i, visibleMessages) => (
                 <React.Fragment key={msg._id || i}>
-                <ChatDateSeparator message={msg} previousMessage={messages[i - 1]} />
+                <ChatDateSeparator message={msg} previousMessage={visibleMessages[i - 1]} />
                 {isDriverStatusMessage(msg.message || msg.text) ? (
                   <div className="flex items-center gap-3 py-1 text-xs font-medium text-slate-500">
                     <span className="h-px flex-1 bg-slate-200" />
