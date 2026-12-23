@@ -803,6 +803,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const chatEndRef = useRef(null);
+  const openedShipmentRef = useRef(null);
 
   const authHeaders = useMemo(
     () => ({ headers: { Authorization: `Bearer ${token}` } }),
@@ -857,6 +858,8 @@ const DriverChatTab = ({ token, driver, loading }) => {
   useEffect(() => {
     if (!selectedChat?.shipmentId || !token) return;
     const selectedShipmentId = selectedChat.shipmentId;
+    if (openedShipmentRef.current === selectedShipmentId && roomId) return;
+    openedShipmentRef.current = selectedShipmentId;
     let cancelled = false;
 
     const openRoom = async () => {
@@ -890,15 +893,7 @@ const DriverChatTab = ({ token, driver, loading }) => {
     return () => {
       cancelled = true;
     };
-  }, [authHeaders, fetchMessages, selectedChat?.shipmentId, token]);
-
-  useEffect(() => {
-    if (!roomId || !token) return;
-    const interval = setInterval(() => {
-      fetchMessages(roomId, { silent: true });
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [fetchMessages, roomId, token]);
+  }, [authHeaders, fetchMessages, selectedChat?.shipmentId, token, roomId]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
